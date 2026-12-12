@@ -1,3 +1,4 @@
 .serena/
 config.php
 .env
+git rm --cached API/db.php
