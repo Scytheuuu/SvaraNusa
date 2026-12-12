@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>SvaraNusa — Jelajah Warisan Budaya</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <link rel="stylesheet" href="css/style.css" />
+        <script src="https://unpkg.com/lucide@latest"></script>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    </head>
+    <body>
+        <!-- ===== [LOGIN] HALAMAN LOGIN / DAFTAR / LUPA SANDI ===== -->
+        <section id="auth">
+            <div class="auth-stage">
+                <div class="auth-top">
+                    <div class="auth-brand">
+                    <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:38px;width:auto;display:block;" />
+                </div>
+                    <span class="auth-top-note">RUANG BUDAYA INDONESIA</span>
+                </div>
+                <div class="auth-center">
+                    <div class="auth-intro">
+                        <span class="eyebrow">KENALI · PELAJARI · LESTARIKAN</span>
+                        <h1>
+                            Setiap warisan
+                            <br />
+                            punya cerita.
+                        </h1>
+                        <p>Jelajahi kekayaan budaya Nusantara dan ikut menjaga tradisi untuk generasi berikutnya.</p>
+                    </div>
+                    <div class="auth-box" id="authBox">
+                        <span class="auth-ring"></span>
+                        <span class="auth-ring"></span>
+                        <span class="auth-ring"></span>
+
+                        <!-- ===== Form Login ===== -->
+                        <form class="auth-view active" id="login" data-title="Login">
+                            <div class="auth-form-icon"><i data-lucide="sun"></i></div>
+                            <h2>Selamat datang</h2>
+                            <p class="auth-hint">Masuk untuk melanjutkan perjalanan budaya Anda.</p>
+
+                            <label>Username atau email</label>
+                            <div class="auth-input">
+                                <i data-lucide="user-round"></i>
+                                <input
+                                    type="text"
+                                    name="username"
+                                    placeholder="Masukkan username atau email"
+                                    autocomplete="username"
+                                    required
+                                />
+                            </div>
+
+                            <label>Kata sandi</label>
+                            <div class="auth-input">
+                                <i data-lucide="lock-keyhole"></i>
+                                <input
+                                    type="password"
+                                    name="password"
+                                    placeholder="Masukkan kata sandi"
+                                    autocomplete="current-password"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    class="show-pass"
+                                    data-show="loginPass"
+                                    aria-label="Lihat kata sandi"
+                                >
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+
+                            <label>Verifikasi Captcha</label>
+                            <div class="auth-captcha-row">
+                                <canvas id="captchaCanvas" width="136" height="44" aria-label="Kode Captcha"></canvas>
+                                <button
+                                    type="button"
+                                    id="refreshCaptcha"
+                                    class="captcha-refresh"
+                                    title="Muat ulang captcha"
+                                    aria-label="Muat ulang captcha"
+                                >
+                                    <i data-lucide="refresh-cw"></i>
+                                </button>
+                                <div class="auth-input captcha-input">
+                                    <i data-lucide="shield-check"></i>
+                                    <input
+                                        type="text"
+                                        name="captcha"
+                                        id="loginCaptchaInput"
+                                        placeholder="Ketik kode"
+                                        autocomplete="off"
+                                        required
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="auth-links">
+                                <a href="#" data-auth="forgot">Lupa kata sandi?</a>
+                                <a href="#" data-auth="signup">Buat akun</a>
+                            </div>
+
+                            <button class="auth-submit" type="submit">
+                                Masuk
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                            <p class="auth-note" role="status"></p>
+                            <small class="auth-demo">
+                                Gunakan akun yang sudah didaftarkan. Belum punya akun? Klik Buat akun.
+                            </small>
+                        </form>
+
+                        <!-- ===== Form Daftar ===== -->
+                        <form class="auth-view" id="signup" data-title="Daftar">
+                            <div class="auth-form-icon"><i data-lucide="user-plus"></i></div>
+                            <h2>Buat akun</h2>
+                            <p class="auth-hint">Mulai jadi bagian dari pelestarian budaya.</p>
+
+                            <label>Nama pengguna</label>
+                            <div class="auth-input">
+                                <i data-lucide="user-round"></i>
+                                <input name="username" required placeholder="Nama pengguna" />
+                            </div>
+
+                            <label>Email</label>
+                            <div class="auth-input">
+                                <i data-lucide="mail"></i>
+                                <input name="email" type="email" required placeholder="nama@email.com" />
+                            </div>
+
+                            <label>Nomor telepon</label>
+                            <div class="auth-input">
+                                <i data-lucide="phone"></i>
+                                <input name="no_telp" type="tel" required placeholder="08xxxxxxxxxx" />
+                            </div>
+
+                            <label>Kata sandi</label>
+                            <div class="auth-input">
+                                <i data-lucide="lock-keyhole"></i>
+                                <input
+                                    name="password"
+                                    type="password"
+                                    minlength="6"
+                                    required
+                                    placeholder="Minimal 6 karakter"
+                                />
+                            </div>
+
+                            <label>Konfirmasi kata sandi</label>
+                            <div class="auth-input">
+                                <i data-lucide="shield-check"></i>
+                                <input name="confirm" type="password" required placeholder="Ulangi kata sandi" />
+                            </div>
+
+                            <button class="auth-submit" type="submit">
+                                Daftar
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                            <p class="auth-note" role="status"></p>
+                            <div class="auth-links auth-center-link">
+                                <a href="#" data-auth="login">Sudah punya akun? Masuk</a>
+                            </div>
+                        </form>
+
+                        <!-- ===== Form Lupa kata sandi ===== -->
+                        <form class="auth-view" id="forgot" data-title="Lupa kata sandi">
+                            <div class="auth-form-icon"><i data-lucide="key-round"></i></div>
+                            <h2>Lupa kata sandi?</h2>
+                            <p class="auth-hint">Masukkan email untuk instruksi pemulihan akun.</p>
+                            <label>Email</label>
+                            <div class="auth-input">
+                                <i data-lucide="mail"></i>
+                                <input name="email" type="email" required placeholder="nama@email.com" />
+                            </div>
+                            <button class="auth-submit" type="submit">
+                                Kirim instruksi
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+                            <p class="auth-note" role="status"></p>
+                            <div class="auth-links auth-center-link">
+                                <a href="#" data-auth="login">Kembali ke login</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="auth-footer">
+                    <span>© 2026 SvaraNusa</span>
+                    <span>Merawat cerita · Menjaga budaya</span>
+                </div>
+            </div>
+            <div class="auth-beam">
+                <i></i>
+                <b></b>
+            </div>
+        </section>
+
+        <!-- ===== APLIKASI UTAMA (tampil setelah login) ===== -->
+        <section id="app" class="hidden">
+            <div class="main">
+                <!-- ===== [NAVBAR] Navbar atas ===== -->
+                <header class="topbar">
+                    <button class="icon-btn mobile-menu" id="menuToggle" aria-label="Buka menu" aria-controls="topnav">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <button
+                        class="top-brand"
+                        type="button"
+                        data-jump="dashboard"
+                        aria-label="SvaraNusa, ke Beranda"
+    >
+                        <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:34px;width:auto;display:block;" />
+                    </button>
+                    <span class="crumb" id="crumb" style="display: none"></span>
+
+                    <!-- ===== Menu utama ===== -->
+                    <nav class="topnav" id="topnav" aria-label="Navigasi utama">
+                        <button class="tnav-item active" data-page="dashboard">Beranda</button>
+                        <button class="tnav-item" data-page="catalog">Jelajah</button>
+                        <button class="tnav-item" data-page="map">Peta Budaya</button>
+                        <button class="tnav-item" data-page="agenda">Agenda &amp; Acara</button>
+                        <button class="tnav-item" data-page="sanggar">Sanggar &amp; Maestro</button>
+                        <button class="tnav-item" data-page="learn">Belajar</button>
+                        <div class="dd-wrap">
+                            <button
+                                class="dd-trigger"
+                                type="button"
+                                data-dd="partisipasi"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                            >
+                                Partisipasi
+                                <i data-lucide="chevron-down"></i>
+                            </button>
+                            <div class="dd-menu" id="dd-partisipasi">
+                                <button class="tnav-item" data-page="contribute">
+                                    <i data-lucide="send"></i>
+                                    Kirim Kontribusi
+                                </button>
+                                <button class="tnav-item" data-page="submitAgenda">
+                                    <i data-lucide="calendar-plus"></i>
+                                    Ajukan Agenda
+                                </button>
+                                <button class="tnav-item" data-page="submitSanggar">
+                                    <i data-lucide="users"></i>
+                                    Daftarkan Sanggar
+                                </button>
+                                <button class="tnav-item" data-page="donate">
+                                    <i data-lucide="heart-handshake"></i>
+                                    Dukung &amp; Donasi
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    <!-- ===== Kanan navbar: cari (via JS), notifikasi, akun ===== -->
+                    <div class="top-actions">
+                        <button class="icon-btn" id="notifBtn" title="Notifikasi">
+                            <i data-lucide="bell"></i>
+                            <span class="dot"></span>
+                        </button>
+                        <div class="dd-wrap">
+                            <button
+                                class="acct-btn"
+                                type="button"
+                                data-dd="akun"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                                aria-label="Menu akun"
+                            >
+                                <span class="avatar" id="topAvatar">U</span>
+                            </button>
+                            <div class="dd-menu right" id="dd-akun">
+                                <div class="acct-head">
+                                    <span class="avatar" id="miniAvatar">U</span>
+                                    <div>
+                                        <strong id="miniName">Pengguna</strong>
+                                        <small id="miniRole">Anggota komunitas</small>
+                                    </div>
+                                </div>
+                                <button class="tnav-item" data-page="profile">
+                                    <i data-lucide="user-round"></i>
+                                    Profil Pengguna
+                                </button>
+                                <button class="tnav-item" id="adminMenuBtn" data-page="admin">
+                                    <i data-lucide="shield-check"></i>
+                                    Verifikasi Admin
+                                </button>
+                                <button class="dd-item" id="logout" type="button">
+                                    <i data-lucide="log-out"></i>
+                                    Keluar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- ===== ISI HALAMAN ===== -->
+                <main class="page-wrap" id="pageContent"></main>
+
+                <!-- ===== FOOTER 3 KOLOM ===== -->
+                <footer class="site-footer">
+                    <div class="footer-grid">
+                        <div class="footer-brand">
+                        <div class="footer-logo">
+                            <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:36px;width:auto;display:block;" />
+                        </div>
+                        <p>
+                            SvaraNusa adalah ruang kolaboratif digital untuk mengenali, mempelajari, dan melestarikan
+                            warisan budaya Nusantara—mulai dari katalog ensiklopedia, peta sebaran interaktif, agenda
+                            budaya, hingga kelas belajar daring bersama komunitas dan maestro daerah.
+                        </p>
+                    </div>
+                        <div class="footer-col">
+                            <h4>Jelajah</h4>
+                            <button type="button" data-jump="catalog">Katalog Warisan</button>
+                            <button type="button" data-jump="map">Peta Budaya</button>
+                            <button type="button" data-jump="agenda">Agenda &amp; Acara</button>
+                            <button type="button" data-jump="sanggar">Sanggar &amp; Maestro</button>
+                        </div>
+                        <div class="footer-col">
+                            <h4>Partisipasi</h4>
+                            <button type="button" data-jump="learn">Kelas Belajar</button>
+                            <button type="button" data-jump="contribute">Kirim Kontribusi</button>
+                            <button type="button" data-jump="submitAgenda">Ajukan Agenda</button>
+                            <button type="button" data-jump="donate">Dukung &amp; Donasi</button>
+                        </div>
+                    </div>
+                    <div class="footer-bottom">
+                        <span>© 2026 SvaraNusa · Merawat cerita, menjaga budaya</span>
+                        <span>Dikembangkan untuk pelestarian budaya Indonesia</span>
+                    </div>
+                </footer>
+            </div>
+        </section>
+
+        <!-- ===== [POP-UP] Detail warisan budaya ===== -->
+        <dialog id="detailDialog" class="detail-dialog">
+            <button class="dialog-close" id="closeDetail" aria-label="Tutup"><i data-lucide="x"></i></button>
+            <div class="dialog-visual" id="detailVisual"><i data-lucide="landmark"></i></div>
+            <div class="dialog-content">
+                <span class="eyebrow">ENSIKLOPEDIA BUDAYA</span>
+                <h2 id="detailTitle"></h2>
+                <p id="detailText"></p>
+                <div id="detailMeta" class="detail-meta"></div>
+                <button class="btn btn-primary" id="detailAction">
+                    Simpan ke daftar saya
+                    <i data-lucide="bookmark"></i>
+                </button>
+            </div>
+        </dialog>
+
+        <!-- ===== [POP-UP] Detail acara / agenda ===== -->
+        <dialog id="eventDialog" class="detail-dialog">
+            <button class="dialog-close" id="closeEvent" aria-label="Tutup"><i data-lucide="x"></i></button>
+            <div class="dialog-visual"><i data-lucide="calendar-days"></i></div>
+            <div class="dialog-content">
+                <span class="eyebrow">INFORMASI AGENDA BUDAYA</span>
+                <h2 id="eventTitle"></h2>
+                <p id="eventDescription"></p>
+                <div id="eventMeta" class="detail-meta"></div>
+                <button class="btn btn-primary" type="button" id="eventCloseBtn">
+                    Tutup
+                    <i data-lucide="check"></i>
+                </button>
+            </div>
+        </dialog>
+
+        <!-- ===== Tempat notifikasi kecil (toast) ===== -->
+        <div id="toastHost"></div>
+
+        <!-- ===== JavaScript: urutan pemuatan penting ===== -->
+        <!-- 1) Inti & data -->
+        <script src="js/core/helpers.js"></script>
+        <script src="js/data/data.js"></script>
+        <!-- 2) Satu file per halaman -->
+        <script src="js/pages/dashboard.js"></script>
+        <script src="js/pages/explore.js"></script>
+        <script src="js/pages/map.js"></script>
+        <script src="js/pages/agenda.js"></script>
+        <script src="js/pages/sanggar.js"></script>
+        <script src="js/pages/learn.js"></script>
+        <script src="js/pages/contribute.js"></script>
+        <script src="js/pages/submit-agenda.js"></script>
+        <script src="js/pages/submit-sanggar.js"></script>
+        <script src="js/pages/donate.js"></script>
+        <script src="js/pages/profile.js"></script>
+        <script src="js/pages/admin.js"></script>
+        <!-- 3) Mesin aplikasi: router, navbar, login, pop-up -->
+        <script src="js/core/router.js"></script>
+        <script src="js/core/navigation.js"></script>
+        <script src="js/core/auth.js"></script>
+        <script src="js/core/dialogs.js"></script>
+        <!-- 4) Terakhir: menyalakan aplikasi -->
+        <script src="js/main.js"></script>
+    </body>
+</html>
