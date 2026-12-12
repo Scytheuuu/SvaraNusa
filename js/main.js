@@ -71,7 +71,7 @@ function parsePlainMateriToModules(defaultTitle, rawText) {
 
 async function loadApprovedWarisan() {
     try {
-        const res = await fetch("api/contribute.php");
+        const res = await fetch("API/contribute.php");
         const rows = extractRows(await res.json());
 
         rows.filter((r) => !r.status_verifikasi || r.status_verifikasi === "Disetujui").forEach((r) => {
@@ -94,7 +94,7 @@ async function loadApprovedWarisan() {
 
 async function loadCustomCourses() {
     try {
-        const res = await fetch("api/courses.php");
+        const res = await fetch("API/courses.php");
         const rows = extractRows(await res.json());
 
         rows.forEach((c) => {
@@ -128,7 +128,7 @@ async function loadCustomCourses() {
 
 async function loadApprovedAgenda() {
     try {
-        const res = await fetch("api/agenda.php");
+        const res = await fetch("API/agenda.php");
         const rows = extractRows(await res.json());
 
         rows.filter((a) => !a.status_verifikasi || a.status_verifikasi === "Disetujui").forEach((a) => {
@@ -147,7 +147,7 @@ async function loadApprovedAgenda() {
 
 async function loadApprovedSanggar() {
     try {
-        const res = await fetch("api/sanggar.php");
+        const res = await fetch("API/sanggar.php");
         const rows = extractRows(await res.json());
 
         rows.filter((s) => !s.status_verifikasi || s.status_verifikasi === "Disetujui").forEach((s) => {
