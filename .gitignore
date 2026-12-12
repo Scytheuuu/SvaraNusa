@@ -1,4 +1,5 @@
 .serena/
 config.php
 .env
-git rm --cached API/db.php
+API/db.php
+update gitignore
