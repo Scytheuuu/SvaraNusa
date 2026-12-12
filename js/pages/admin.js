@@ -8,7 +8,7 @@
 Pages.admin = {
     title: "Verifikasi & Kelola",
     render() {
-        const role = sessionStorage.getItem("nl_role") || "user";
+        const role = localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user";
         if (role !== "admin" && role !== "pemilik") {
             return `${head("Akses Terbatas", "Halaman ini hanya dapat diakses oleh Admin atau Pemilik.")}
             <div class="notice">Anda masuk sebagai anggota komunitas. Gunakan akun Admin atau Pemilik untuk mengakses halaman ini.</div>`;
