@@ -267,49 +267,51 @@ Pages.profile = {
         }
 
         try {
-            const [resKontribusi, resAgenda, resSanggar] = await Promise.all([
+            const toRows = (raw) => (Array.isArray(raw) ? raw : raw?.rows || raw?.data || []);
+
+            const [rawK, rawA, rawS] = await Promise.all([
                 fetch("api/contribute.php").then((r) => r.json()).catch(() => []),
                 fetch("api/agenda.php").then((r) => r.json()).catch(() => []),
                 fetch("api/sanggar.php").then((r) => r.json()).catch(() => []),
             ]);
 
+            const resKontribusi = toRows(rawK);
+            const resAgenda = toRows(rawA);
+            const resSanggar = toRows(rawS);
+
             const mine = [];
-            if (Array.isArray(resKontribusi)) {
-                resKontribusi
-                    .filter((x) => String(x.user_id) === uid)
-                    .forEach((x) =>
-                        mine.push({
-                            jenis: "Kontribusi Warisan",
-                            judul: x.nama_warisan,
-                            info: `${x.daerah} · ${x.kategori}`,
-                            status: x.status_verifikasi || "Menunggu Verifikasi",
-                        }),
-                    );
-            }
-            if (Array.isArray(resAgenda)) {
-                resAgenda
-                    .filter((x) => String(x.user_id) === uid)
-                    .forEach((x) =>
-                        mine.push({
-                            jenis: "Agenda Budaya",
-                            judul: x.nama_acara,
-                            info: `${x.tanggal} · ${x.lokasi}`,
-                            status: x.status_verifikasi || "Menunggu Verifikasi",
-                        }),
-                    );
-            }
-            if (Array.isArray(resSanggar)) {
-                resSanggar
-                    .filter((x) => String(x.user_id) === uid)
-                    .forEach((x) =>
-                        mine.push({
-                            jenis: "Sanggar / Komunitas",
-                            judul: x.nama_sanggar,
-                            info: `${x.lokasi} · ${x.jenis}`,
-                            status: x.status_verifikasi || "Menunggu Verifikasi",
-                        }),
-                    );
-            }
+            resKontribusi
+                .filter((x) => String(x.user_id) === uid)
+                .forEach((x) =>
+                    mine.push({
+                        jenis: "Kontribusi Warisan",
+                        judul: x.nama_warisan,
+                        info: `${x.daerah} · ${x.kategori}`,
+                        status: x.status_verifikasi || "Menunggu Verifikasi",
+                    }),
+                );
+
+            resAgenda
+                .filter((x) => String(x.user_id) === uid)
+                .forEach((x) =>
+                    mine.push({
+                        jenis: "Agenda Budaya",
+                        judul: x.nama_acara,
+                        info: `${x.tanggal} · ${x.lokasi}`,
+                        status: x.status_verifikasi || "Menunggu Verifikasi",
+                    }),
+                );
+
+            resSanggar
+                .filter((x) => String(x.user_id) === uid)
+                .forEach((x) =>
+                    mine.push({
+                        jenis: "Sanggar / Komunitas",
+                        judul: x.nama_sanggar,
+                        info: `${x.lokasi} · ${x.jenis}`,
+                        status: x.status_verifikasi || "Menunggu Verifikasi",
+                    }),
+                );
 
             if (statEl) statEl.textContent = String(mine.length);
 

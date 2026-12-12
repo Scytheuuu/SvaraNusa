@@ -4360,3 +4360,9 @@ tbody tr:hover td {
     caret-color: #fff3e8;
     transition: background-color 5000s ease-in-out 0s;
 }
+.profile-identity-meta h2,
+.profile-stat-card strong,
+.profile-hero-card,
+.profile-grid .card {
+    color: var(--ink);
+}
