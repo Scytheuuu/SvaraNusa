@@ -24,7 +24,7 @@ if ($method === "POST") {
   }
 
   $userId = isset($body["user_id"]) && $body["user_id"] !== "" ? (int)$body["user_id"] : null;
-  $nama = trim((string)($body["nama"] ?? ""));
+  $nama = trim((string)($body["nama_warisan"] ?? $body["nama"] ?? ""));
   $kategori = trim((string)($body["kategori"] ?? ""));
   $daerah = trim((string)($body["daerah"] ?? ""));
   $statusPelestarian = trim((string)($body["status_pelestarian"] ?? "Aktif"));
@@ -83,9 +83,23 @@ if ($method === "PUT") {
 
   $hasValidId = isset($data["id"]) && $data["id"] !== "" && is_numeric($data["id"]) && (int)$data["id"] >= 0;
   $id = $hasValidId ? (int)$data["id"] : -1;
-  $status = ucfirst(strtolower(trim((string)($data["status"] ?? ""))));
 
-  if ($id < 0 || !in_array($status, ["Disetujui", "Ditolak", "Menunggu"], true)) {
+  $rawStatus = strtolower(trim((string)($data["status"] ?? $data["action"] ?? $data["aksi"] ?? "")));
+  $statusMap = [
+    "disetujui" => "Disetujui",
+    "setujui"   => "Disetujui",
+    "approve"   => "Disetujui",
+    "approved"  => "Disetujui",
+    "ditolak"   => "Ditolak",
+    "tolak"     => "Ditolak",
+    "reject"    => "Ditolak",
+    "rejected"  => "Ditolak",
+    "menunggu"  => "Menunggu",
+    "pending"   => "Menunggu"
+  ];
+  $status = $statusMap[$rawStatus] ?? "";
+
+  if ($id < 0 || $status === "") {
     http_response_code(400);
     echo json_encode(["ok" => false, "message" => "Data verifikasi tidak valid."]);
     exit;

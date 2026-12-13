@@ -125,7 +125,7 @@ Pages.contribute = {
                     regionSelect.value === "custom" ? customInput.value.trim() : regionSelect.value;
 
                 const fd = new FormData();
-                fd.append("user_id", sessionStorage.getItem("nl_user_id") || "");
+                fd.append("user_id", localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "");
                 fd.append("nama_warisan", $("#contribName").value.trim());
                 fd.append("kategori", $("#contribCategory").value);
                 fd.append("daerah", daerah);
