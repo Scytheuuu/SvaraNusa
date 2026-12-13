@@ -58,7 +58,140 @@ window.addEventListener(
     const topbar = document.querySelector(".topbar");
     if (!topbar) return;
 
-    // 1. Buat Bottom Tab Bar (Beranda, Jelajah, Peta, Agenda, Sanggar)
+    if (!document.getElementById("svara-mobile-nav-style")) {
+      const style = document.createElement("style");
+      style.id = "svara-mobile-nav-style";
+      style.textContent = `
+        .mobile-bottom-nav,
+        .mobile-chat-btn {
+          display: none;
+        }
+        @media (max-width: 900px) {
+          .main {
+            padding-top: 76px !important;
+            padding-bottom: 88px !important;
+          }
+          .topbar,
+          .topbar.scrolled {
+            position: fixed !important;
+            top: 10px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            z-index: 1000 !important;
+            width: calc(100% - 16px) !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 6px 10px !important;
+            border-radius: 18px !important;
+            gap: 6px !important;
+            flex-wrap: nowrap !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+          }
+          .svara-desktop-chat-fab {
+            display: none !important;
+          }
+          .mobile-chat-btn {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #f5efe6 !important;
+            cursor: pointer !important;
+            flex-shrink: 0 !important;
+            padding: 0 !important;
+          }
+          .mobile-bottom-nav {
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            align-items: center !important;
+            position: fixed !important;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: calc(100% - 16px) !important;
+            max-width: 520px !important;
+            padding: 6px !important;
+            background: rgba(28, 20, 16, 0.94) !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+            z-index: 9999 !important;
+            gap: 2px !important;
+          }
+          .mobile-bottom-item {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 3px !important;
+            padding: 6px 2px !important;
+            border: none !important;
+            background: transparent !important;
+            color: rgba(245, 239, 230, 0.68) !important;
+            font-size: 10.5px !important;
+            font-weight: 500 !important;
+            border-radius: 14px !important;
+            cursor: pointer !important;
+            min-width: 0 !important;
+          }
+          .mobile-bottom-item svg {
+            width: 19px !important;
+            height: 19px !important;
+            flex-shrink: 0 !important;
+          }
+          .mobile-bottom-item span {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            max-width: 100% !important;
+          }
+          .mobile-bottom-item.active {
+            background: rgba(224, 122, 47, 0.18) !important;
+            color: #f3934a !important;
+            font-weight: 600 !important;
+          }
+          .fchat-window,
+          .fchat-panel,
+          .fchat-box {
+            bottom: 84px !important;
+            max-height: 68vh !important;
+            max-height: 68dvh !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .mobile-chat-btn {
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 9px !important;
+          }
+          .topbar,
+          .topbar.scrolled {
+            padding: 6px 8px !important;
+            gap: 4px !important;
+          }
+          .topbar .avatar,
+          .topbar #topAvatar {
+            width: 30px !important;
+            height: 30px !important;
+            flex-shrink: 0 !important;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    // 1. Bottom Tab Bar (Beranda, Jelajah, Peta, Agenda, Sanggar)
     if (!document.querySelector(".mobile-bottom-nav")) {
       const tabs = [
         {
@@ -137,7 +270,7 @@ window.addEventListener(
       }
     }
 
-    // 2. Pindahkan pemicu Chat Admin ke dalam topbar saat di mobile
+    // 2. Pindahkan pemicu Chat Admin ke topbar di mobile
     const getDesktopChatFab = () => {
       const candidates = document.querySelectorAll(
         "button, .fchat-fab, .fchat-launcher, .fchat-toggle"
