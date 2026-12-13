@@ -1,11 +1,18 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
-$host   = getenv("MYSQLHOST") ?: "localhost";
-$port   = getenv("MYSQLPORT") ?: "3306";
-$dbname = getenv("MYSQLDATABASE") ?: "svaranusa";
-$user   = getenv("MYSQLUSER") ?: "root";
-$pass   = getenv("MYSQLPASSWORD") ?: "";
+function envVal($key, $default = "") {
+    if (!empty($_ENV[$key])) return $_ENV[$key];
+    if (!empty($_SERVER[$key])) return $_SERVER[$key];
+    $v = getenv($key);
+    return ($v !== false && $v !== "") ? $v : $default;
+}
+
+$host   = envVal("MYSQLHOST", "localhost");
+$port   = envVal("MYSQLPORT", "3306");
+$dbname = envVal("MYSQLDATABASE", "svaranusa");
+$user   = envVal("MYSQLUSER", "root");
+$pass   = envVal("MYSQLPASSWORD", "");
 
 try {
     $pdo = new PDO(
@@ -20,10 +27,10 @@ try {
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode([
-    "ok" => false,
-    "message" => "Koneksi database gagal: " . $e->getMessage(),
-    "host" => $host,
-    "db" => $dbname
-]);
+        "ok" => false,
+        "message" => "Koneksi database gagal: " . $e->getMessage(),
+        "host" => $host,
+        "db" => $dbname,
+    ]);
     exit;
 }
