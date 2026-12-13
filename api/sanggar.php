@@ -68,3 +68,19 @@ if ($_SERVER["REQUEST_METHOD"] === "PUT") {
     echo json_encode(["ok" => true, "message" => "Status pendaftaran sanggar diperbarui menjadi $status."]);
     exit;
 }
+
+if ($_SERVER["REQUEST_METHOD"] === "DELETE") {
+    $data = json_decode(file_get_contents("php://input"), true);
+    $rawId = $data["id"] ?? ($_GET["id"] ?? null);
+    if ($rawId === null || $rawId === "" || !is_numeric($rawId) || (int)$rawId < 0) {
+        http_response_code(400);
+        echo json_encode(["ok" => false, "message" => "ID sanggar tidak valid."]);
+        exit;
+    }
+    $id = (int)$rawId;
+    $sql = $id === 0 ? "DELETE FROM sanggar WHERE id = ? LIMIT 1" : "DELETE FROM sanggar WHERE id = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$id]);
+    echo json_encode(["ok" => true, "message" => "Sanggar berhasil dihapus."]);
+    exit;
+}

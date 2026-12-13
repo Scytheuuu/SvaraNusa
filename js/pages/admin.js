@@ -1,7 +1,7 @@
 // ==============================================================
 // HALAMAN [ADMIN] (state.page = "admin")
 // Dropdown Akun: Verifikasi Admin (khusus role admin & pemilik)
-// Isi: antrean verifikasi kontribusi, agenda, sanggar, & kelola role user
+// Isi: verifikasi & hapus kontribusi, agenda, sanggar, kelas belajar, & role user
 // ==============================================================
 
 Pages.admin = {
@@ -30,13 +30,15 @@ Pages.admin = {
         return `<span class="status ${cls}">${s}</span>`;
     },
 
-    actionCell(status, okAttr, noAttr, id) {
+    actionCell(status, okAttr, noAttr, delAttr, id) {
+        const delBtn = `<button type="button" class="text-link" style="color:var(--red)" ${delAttr}="${id}">Hapus</button>`;
         if (!this.isPending(status)) {
-            return `<span class="muted">Sudah diverifikasi</span>`;
+            return `<span class="muted">Terverifikasi</span> · ${delBtn}`;
         }
         return `
             <button type="button" class="text-link" ${okAttr}="${id}">Setujui</button> ·
-            <button type="button" class="text-link" style="color:var(--red)" ${noAttr}="${id}">Tolak</button>
+            <button type="button" class="text-link" style="color:var(--red)" ${noAttr}="${id}">Tolak</button> ·
+            ${delBtn}
         `;
     },
 
@@ -52,7 +54,7 @@ Pages.admin = {
         }
 
         return `
-            ${head("Verifikasi Admin", "Tinjau kiriman kontribusi warisan, agenda, dan sanggar sebelum dipublikasikan.")}
+            ${head("Verifikasi Admin", "Tinjau, kelola, atau hapus kiriman kontribusi warisan, agenda, sanggar, dan kelas belajar.")}
 
             <section class="card">
                 <div class="card-head">
@@ -123,6 +125,28 @@ Pages.admin = {
                 </div>
             </section>
 
+            <section class="card" style="margin-top:18px">
+                <div class="card-head">
+                    <h3>Kelola Kelas Pembelajaran (Belajar)</h3>
+                    <span class="tag orange" id="badgeCourseCount">Memuat...</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Judul Kelas</th>
+                                <th>Kategori</th>
+                                <th>Tingkat</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCourseRows">
+                            <tr><td colspan="4" class="muted">Memuat data kelas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
             ${
                 role === "pemilik"
                     ? `
@@ -160,6 +184,7 @@ Pages.admin = {
         this.loadContributions();
         this.loadAgendas();
         this.loadSanggars();
+        this.loadCourses();
         if (role === "pemilik") this.loadUsers();
     },
 
@@ -177,7 +202,28 @@ Pages.admin = {
             }
             toast(`Status diubah menjadi ${status}.`);
             return true;
-        } catch (err) {
+        } catch {
+            toast("Gagal terhubung ke server.");
+            return false;
+        }
+    },
+
+    async deleteItem(endpoint, id, label) {
+        if (!confirm(`Yakin ingin menghapus ${label} ini?`)) return false;
+        try {
+            const res = await fetch(endpoint, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id }),
+            });
+            const out = await res.json();
+            if (!res.ok || out.ok === false) {
+                toast(out.message || out.error || `Gagal menghapus ${label}.`);
+                return false;
+            }
+            toast(out.message || `${label} berhasil dihapus.`);
+            return true;
+        } catch {
             toast("Gagal terhubung ke server.");
             return false;
         }
@@ -203,7 +249,7 @@ Pages.admin = {
                             <td>${r.pengirim || (r.user_id ? "User #" + r.user_id : "Anggota komunitas")}</td>
                             <td>${r.kategori || "-"}</td>
                             <td>${this.statusBadge(r.status_verifikasi)}</td>
-                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-c-ok", "data-c-no", r.id)}</td>
+                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-c-ok", "data-c-no", "data-c-del", r.id)}</td>
                         </tr>`,
                       )
                       .join("")
@@ -224,7 +270,15 @@ Pages.admin = {
                     }
                 };
             });
-        } catch (err) {
+            $$("[data-c-del]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.deleteItem("api/contribute.php", b.dataset.cDel, "kontribusi")) {
+                        if (typeof loadApprovedWarisan === "function") await loadApprovedWarisan();
+                        this.loadContributions();
+                    }
+                };
+            });
+        } catch {
             if (badge) badge.textContent = "Error";
             tbody.innerHTML = `<tr><td colspan="5" class="muted">Gagal memuat data kontribusi.</td></tr>`;
         }
@@ -250,7 +304,7 @@ Pages.admin = {
                             <td>${r.penanggung_jawab || "-"}<br><small class="muted">${r.nama_instansi || ""}</small></td>
                             <td>${r.tanggal || "-"}</td>
                             <td>${this.statusBadge(r.status_verifikasi)}</td>
-                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-a-ok", "data-a-no", r.id)}</td>
+                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-a-ok", "data-a-no", "data-a-del", r.id)}</td>
                         </tr>`,
                       )
                       .join("")
@@ -271,7 +325,15 @@ Pages.admin = {
                     }
                 };
             });
-        } catch (err) {
+            $$("[data-a-del]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.deleteItem("api/agenda.php", b.dataset.aDel, "agenda")) {
+                        if (typeof loadApprovedAgenda === "function") await loadApprovedAgenda();
+                        this.loadAgendas();
+                    }
+                };
+            });
+        } catch {
             if (badge) badge.textContent = "Error";
             tbody.innerHTML = `<tr><td colspan="5" class="muted">Gagal memuat data agenda.</td></tr>`;
         }
@@ -297,7 +359,7 @@ Pages.admin = {
                             <td>${r.maestro || "-"}</td>
                             <td>${r.lokasi || "-"}</td>
                             <td>${this.statusBadge(r.status_verifikasi)}</td>
-                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-s-ok", "data-s-no", r.id)}</td>
+                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-s-ok", "data-s-no", "data-s-del", r.id)}</td>
                         </tr>`,
                       )
                       .join("")
@@ -318,9 +380,57 @@ Pages.admin = {
                     }
                 };
             });
-        } catch (err) {
+            $$("[data-s-del]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.deleteItem("api/sanggar.php", b.dataset.sDel, "sanggar")) {
+                        if (typeof loadApprovedSanggar === "function") await loadApprovedSanggar();
+                        this.loadSanggars();
+                    }
+                };
+            });
+        } catch {
             if (badge) badge.textContent = "Error";
             tbody.innerHTML = `<tr><td colspan="5" class="muted">Gagal memuat data sanggar.</td></tr>`;
+        }
+    },
+
+    async loadCourses() {
+        const tbody = $("#adminCourseRows");
+        const badge = $("#badgeCourseCount");
+        if (!tbody) return;
+
+        try {
+            const res = await fetch("api/courses.php");
+            const rows = this.toRows(await res.json());
+            if (badge) badge.textContent = `${rows.length} kelas`;
+
+            tbody.innerHTML = rows.length
+                ? rows
+                      .map(
+                          (c) => `
+                        <tr>
+                            <td><strong>${c.judul || "-"}</strong><br><small class="muted">${c.deskripsi || ""}</small></td>
+                            <td>${c.kategori || "-"}</td>
+                            <td><span class="tag">${c.level || "-"}</span></td>
+                            <td style="white-space:nowrap">
+                                <button type="button" class="text-link" style="color:var(--red)" data-k-del="${c.id}">Hapus</button>
+                            </td>
+                        </tr>`,
+                      )
+                      .join("")
+                : `<tr><td colspan="4" class="muted">Belum ada kelas pembelajaran tambahan.</td></tr>`;
+
+            $$("[data-k-del]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.deleteItem("api/courses.php", b.dataset.kDel, "kelas pembelajaran")) {
+                        if (typeof loadCustomCourses === "function") await loadCustomCourses();
+                        this.loadCourses();
+                    }
+                };
+            });
+        } catch {
+            if (badge) badge.textContent = "Error";
+            tbody.innerHTML = `<tr><td colspan="4" class="muted">Gagal memuat data kelas.</td></tr>`;
         }
     },
 
@@ -372,12 +482,12 @@ Pages.admin = {
                         }
                         toast("Role pengguna berhasil diperbarui.");
                         this.loadUsers();
-                    } catch (err) {
+                    } catch {
                         toast("Gagal terhubung ke server.");
                     }
                 };
             });
-        } catch (err) {
+        } catch {
             tbody.innerHTML = `<tr><td colspan="4" class="muted">Gagal memuat daftar pengguna.</td></tr>`;
         }
     },
