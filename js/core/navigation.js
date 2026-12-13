@@ -51,7 +51,7 @@ window.addEventListener(
     { passive: true },
 );
 /* =========================================
-   MOBILE BOTTOM TAB BAR & TOPBAR CHAT BUTTON
+   MOBILE BOTTOM TAB BAR & CHAT DI MENU HAMBURGER
    ========================================= */
 (() => {
   function setupMobileNavAndChat() {
@@ -63,7 +63,7 @@ window.addEventListener(
       style.id = "svara-mobile-nav-style";
       style.textContent = `
         .mobile-bottom-nav,
-        .mobile-chat-btn {
+        .mobile-drawer-chat {
           display: none;
         }
         @media (max-width: 900px) {
@@ -91,21 +91,25 @@ window.addEventListener(
           .svara-desktop-chat-fab {
             display: none !important;
           }
-          .mobile-chat-btn {
+          .mobile-drawer-chat {
             -webkit-appearance: none !important;
             appearance: none !important;
-            display: inline-flex !important;
+            display: flex !important;
             align-items: center !important;
-            justify-content: center !important;
-            width: 34px !important;
-            height: 34px !important;
-            border-radius: 10px !important;
-            border: 1px solid rgba(255, 255, 255, 0.14) !important;
-            background: rgba(255, 255, 255, 0.08) !important;
-            color: #f5efe6 !important;
+            gap: 8px !important;
+            width: 100% !important;
+            margin-top: 6px !important;
+            padding: 12px 14px !important;
+            border: 1px solid rgba(224, 122, 47, 0.35) !important;
+            border-radius: 12px !important;
+            background: rgba(224, 122, 47, 0.14) !important;
+            color: #f3934a !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.4px !important;
+            text-transform: uppercase !important;
             cursor: pointer !important;
-            flex-shrink: 0 !important;
-            padding: 0 !important;
+            text-align: left !important;
           }
           .mobile-bottom-nav {
             display: grid !important;
@@ -170,11 +174,6 @@ window.addEventListener(
           }
         }
         @media (max-width: 480px) {
-          .mobile-chat-btn {
-            width: 30px !important;
-            height: 30px !important;
-            border-radius: 9px !important;
-          }
           .topbar,
           .topbar.scrolled {
             padding: 6px 8px !important;
@@ -192,6 +191,7 @@ window.addEventListener(
     }
 
     // 1. Bottom Tab Bar (Beranda, Jelajah, Peta, Agenda, Sanggar)
+    const desktopNav = topbar.querySelector("nav");
     if (!document.querySelector(".mobile-bottom-nav")) {
       const tabs = [
         {
@@ -260,7 +260,6 @@ window.addEventListener(
       document.body.appendChild(bar);
       syncActiveTab();
 
-      const desktopNav = topbar.querySelector("nav");
       if (desktopNav) {
         new MutationObserver(syncActiveTab).observe(desktopNav, {
           subtree: true,
@@ -270,7 +269,7 @@ window.addEventListener(
       }
     }
 
-    // 2. Pindahkan pemicu Chat Admin ke topbar di mobile
+    // 2. Masukkan Chat Admin ke dalam menu hamburger (khusus mobile)
     const getDesktopChatFab = () => {
       const candidates = document.querySelectorAll(
         "button, .fchat-fab, .fchat-launcher, .fchat-toggle"
@@ -293,27 +292,22 @@ window.addEventListener(
       return fab;
     };
 
-    if (!topbar.querySelector(".mobile-chat-btn")) {
-      const chatBtn = document.createElement("button");
-      chatBtn.type = "button";
-      chatBtn.className = "mobile-chat-btn";
-      chatBtn.title = "Chat Admin";
-      chatBtn.setAttribute("aria-label", "Chat Admin");
-      chatBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+    if (desktopNav && !desktopNav.querySelector(".mobile-drawer-chat")) {
+      const drawerChat = document.createElement("button");
+      drawerChat.type = "button";
+      drawerChat.className = "mobile-drawer-chat";
+      drawerChat.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat Admin</span>`;
 
-      chatBtn.addEventListener("click", () => {
+      drawerChat.addEventListener("click", () => {
+        const menuBtn = topbar.querySelector("button");
+        if (menuBtn && getComputedStyle(desktopNav).display !== "none") {
+          menuBtn.click();
+        }
         const fab = tagDesktopFab();
         if (fab) fab.click();
       });
 
-      const rightGroup =
-        topbar.querySelector(".nav-actions, .topbar-actions, .actions") ||
-        topbar.lastElementChild;
-      if (rightGroup && rightGroup !== topbar.firstElementChild) {
-        rightGroup.prepend(chatBtn);
-      } else {
-        topbar.appendChild(chatBtn);
-      }
+      desktopNav.appendChild(drawerChat);
     }
 
     tagDesktopFab();
