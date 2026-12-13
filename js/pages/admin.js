@@ -19,10 +19,25 @@ Pages.admin = {
         return [];
     },
 
+    isPending(status) {
+        const s = (status || "").trim().toLowerCase();
+        return !s || s.includes("menunggu");
+    },
+
     statusBadge(status) {
         const s = status || "Menunggu Verifikasi";
         const cls = s === "Disetujui" ? "" : s === "Ditolak" ? "rejected" : "pending";
         return `<span class="status ${cls}">${s}</span>`;
+    },
+
+    actionCell(status, okAttr, noAttr, id) {
+        if (!this.isPending(status)) {
+            return `<span class="muted">Sudah diverifikasi</span>`;
+        }
+        return `
+            <button type="button" class="text-link" ${okAttr}="${id}">Setujui</button> ·
+            <button type="button" class="text-link" style="color:var(--red)" ${noAttr}="${id}">Tolak</button>
+        `;
     },
 
     render() {
@@ -176,7 +191,7 @@ Pages.admin = {
         try {
             const res = await fetch("api/contribute.php");
             const rows = this.toRows(await res.json());
-            const pending = rows.filter((r) => (r.status_verifikasi || "Menunggu Verifikasi") === "Menunggu Verifikasi").length;
+            const pending = rows.filter((r) => this.isPending(r.status_verifikasi)).length;
             if (badge) badge.textContent = `${pending} menunggu`;
 
             tbody.innerHTML = rows.length
@@ -188,10 +203,7 @@ Pages.admin = {
                             <td>${r.pengirim || (r.user_id ? "User #" + r.user_id : "Anggota komunitas")}</td>
                             <td>${r.kategori || "-"}</td>
                             <td>${this.statusBadge(r.status_verifikasi)}</td>
-                            <td style="white-space:nowrap">
-                                <button type="button" class="text-link" data-c-ok="${r.id}">Setujui</button> ·
-                                <button type="button" class="text-link" style="color:var(--red)" data-c-no="${r.id}">Tolak</button>
-                            </td>
+                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-c-ok", "data-c-no", r.id)}</td>
                         </tr>`,
                       )
                       .join("")
@@ -226,7 +238,7 @@ Pages.admin = {
         try {
             const res = await fetch("api/agenda.php");
             const rows = this.toRows(await res.json());
-            const pending = rows.filter((r) => (r.status_verifikasi || "Menunggu Verifikasi") === "Menunggu Verifikasi").length;
+            const pending = rows.filter((r) => this.isPending(r.status_verifikasi)).length;
             if (badge) badge.textContent = `${pending} menunggu`;
 
             tbody.innerHTML = rows.length
@@ -238,10 +250,7 @@ Pages.admin = {
                             <td>${r.penanggung_jawab || "-"}<br><small class="muted">${r.nama_instansi || ""}</small></td>
                             <td>${r.tanggal || "-"}</td>
                             <td>${this.statusBadge(r.status_verifikasi)}</td>
-                            <td style="white-space:nowrap">
-                                <button type="button" class="text-link" data-a-ok="${r.id}">Setujui</button> ·
-                                <button type="button" class="text-link" style="color:var(--red)" data-a-no="${r.id}">Tolak</button>
-                            </td>
+                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-a-ok", "data-a-no", r.id)}</td>
                         </tr>`,
                       )
                       .join("")
@@ -276,7 +285,7 @@ Pages.admin = {
         try {
             const res = await fetch("api/sanggar.php");
             const rows = this.toRows(await res.json());
-            const pending = rows.filter((r) => (r.status_verifikasi || "Menunggu Verifikasi") === "Menunggu Verifikasi").length;
+            const pending = rows.filter((r) => this.isPending(r.status_verifikasi)).length;
             if (badge) badge.textContent = `${pending} menunggu`;
 
             tbody.innerHTML = rows.length
@@ -288,10 +297,7 @@ Pages.admin = {
                             <td>${r.maestro || "-"}</td>
                             <td>${r.lokasi || "-"}</td>
                             <td>${this.statusBadge(r.status_verifikasi)}</td>
-                            <td style="white-space:nowrap">
-                                <button type="button" class="text-link" data-s-ok="${r.id}">Setujui</button> ·
-                                <button type="button" class="text-link" style="color:var(--red)" data-s-no="${r.id}">Tolak</button>
-                            </td>
+                            <td style="white-space:nowrap">${this.actionCell(r.status_verifikasi, "data-s-ok", "data-s-no", r.id)}</td>
                         </tr>`,
                       )
                       .join("")
