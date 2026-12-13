@@ -380,6 +380,56 @@ window.addEventListener(
             flex-shrink: 0 !important;
           }
         }
+          .svara-mtoast-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(20, 14, 10, 0.42);
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          z-index: 10050;
+          opacity: 0;
+          transition: opacity 0.2s ease;
+        }
+        .svara-mtoast-overlay.show {
+          opacity: 1;
+        }
+        .svara-mtoast-card {
+          width: 100%;
+          max-width: 320px;
+          background: #fbf6f0;
+          color: #2b1d14;
+          border: 1px solid rgba(120, 75, 40, 0.18);
+          border-radius: 20px;
+          padding: 20px 22px;
+          text-align: center;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+          transform: scale(0.92);
+          transition: transform 0.2s ease;
+        }
+        .svara-mtoast-overlay.show .svara-mtoast-card {
+          transform: scale(1);
+        }
+        .svara-mtoast-icon {
+          width: 44px;
+          height: 44px;
+          margin: 0 auto 10px;
+          border-radius: 50%;
+          background: rgba(224, 122, 47, 0.16);
+          color: #e07a2f;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .svara-mtoast-msg {
+          font-size: 14.5px;
+          font-weight: 600;
+          line-height: 1.45;
+          margin: 0;
+        }
       `;
       document.head.appendChild(style);
     }
@@ -517,5 +567,46 @@ window.addEventListener(
     document.addEventListener("DOMContentLoaded", setupMobileNavAndChat);
   } else {
     setupMobileNavAndChat();
+    // 3. Pop-up blur tengah layar untuk notifikasi toast di mobile
+    let mToastTimer = null;
+    const hookMobileCenterToast = () => {
+      if (typeof window.toast !== "function" || window.toast._svaraMobileWrapped) return;
+      const origToast = window.toast;
+      const wrappedToast = (msg, ...rest) => {
+        if (window.innerWidth > 900) {
+          return origToast(msg, ...rest);
+        }
+        let overlay = document.getElementById("svaraMobileToast");
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.id = "svaraMobileToast";
+          overlay.className = "svara-mtoast-overlay";
+          overlay.innerHTML = `
+            <div class="svara-mtoast-card" role="status" aria-live="polite">
+              <div class="svara-mtoast-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <p class="svara-mtoast-msg"></p>
+            </div>
+          `;
+          overlay.addEventListener("click", () => {
+            overlay.classList.remove("show");
+            setTimeout(() => overlay.remove(), 200);
+          });
+          document.body.appendChild(overlay);
+        }
+        overlay.querySelector(".svara-mtoast-msg").textContent = String(msg || "");
+        requestAnimationFrame(() => overlay.classList.add("show"));
+        if (mToastTimer) clearTimeout(mToastTimer);
+        mToastTimer = setTimeout(() => {
+          overlay.classList.remove("show");
+          setTimeout(() => overlay.remove(), 200);
+        }, 2300);
+      };
+      wrappedToast._svaraMobileWrapped = true;
+      window.toast = wrappedToast;
+    };
+    hookMobileCenterToast();
+    setTimeout(hookMobileCenterToast, 400);
   }
 })();
