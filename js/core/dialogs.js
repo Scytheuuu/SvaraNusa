@@ -800,15 +800,42 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
                       const senderUid = m.sender_id || (m.sender_role === "user" ? m.user_id : "");
                       const av = `<span class="fchat-avatar">${avatarContent(senderUid, m.sender_name)}</span>`;
                       const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+                      const delBtn = isAdmin
+                          ? `<button type="button" class="fchat-del-btn" data-del-chat="${m.id}" title="Hapus pesan"><i data-lucide="trash-2"></i></button>`
+                          : "";
                       const bubble = `
                         <div class="fchat-msg ${isMine ? "mine" : "theirs"}">
                             ${esc(m.message)}
                             <small>${roleLabel(m.sender_role)} · ${jam}</small>
                         </div>`;
-                      return `<div class="fchat-row ${isMine ? "mine" : "theirs"}">${isMine ? bubble + av : av + bubble}</div>`;
+                      return `<div class="fchat-row ${isMine ? "mine" : "theirs"}">${isMine ? delBtn + bubble + av : av + bubble + delBtn}</div>`;
                   })
                   .join("")
             : `<p class="muted" style="text-align:center;margin:auto">Belum ada percakapan. Mulai kirim pesan di bawah.</p>`;
+
+        $$("[data-del-chat]", bodyEl).forEach((dBtn) => {
+            dBtn.onclick = async () => {
+                const ok =
+                    typeof confirmAction === "function"
+                        ? await confirmAction("Pesan chat ini akan dihapus permanen dari database.", "Hapus Pesan?")
+                        : confirm("Hapus pesan ini?");
+                if (!ok) return;
+                const r = await fetch("api/chat.php", {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: dBtn.dataset.delChat }),
+                });
+                const out = await r.json().catch(() => ({}));
+                if (r.ok && out.ok !== false) {
+                    toast("Pesan dihapus.");
+                    loadChatView();
+                } else {
+                    toast(out.message || "Gagal menghapus pesan.");
+                }
+            };
+        });
+
+        if (typeof icons === "function") icons();
         bodyEl.scrollTop = bodyEl.scrollHeight;
     }
 

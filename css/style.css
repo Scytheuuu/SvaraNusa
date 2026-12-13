@@ -5049,3 +5049,25 @@ tbody tr:hover td {
 .fchat-row.theirs {
   justify-content: flex-start;
 }
+.fchat-del-btn {
+  background: transparent;
+  border: none;
+  color: #b4a397;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.fchat-del-btn:hover {
+  color: #c93b3b;
+  background: #fdecec;
+}
+
+.fchat-del-btn svg {
+  width: 14px;
+  height: 14px;
+}
