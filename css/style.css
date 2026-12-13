@@ -5578,3 +5578,16 @@ input:-webkit-autofill:focus {
     flex-shrink: 0;
   }
 }
+@media (max-width: 768px) {
+  html,
+  body,
+  .main {
+    overflow-x: clip !important;
+  }
+
+  .topbar {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 10px;
+    z-index: 1000;
+  }
