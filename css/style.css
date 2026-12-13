@@ -5360,3 +5360,45 @@ body {
     bottom: 12px !important;
   }
 }
+/* =========================================
+   PERBAIKAN LOGIN & CAPTCHA DI MOBILE
+   ========================================= */
+/* Hilangkan kotak biru/ungu bawaan autofill Chrome */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5efe6 !important;
+  -webkit-box-shadow: 0 0 0 1000px rgba(28, 20, 16, 0.92) inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+@media (max-width: 900px) {
+  /* Cegah judul atas terpotong saat layar HP pendek */
+  body,
+  .auth-page,
+  .login-page,
+  .login-wrapper,
+  .auth-wrapper {
+    height: auto !important;
+    min-height: 100vh !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Baris Captcha: gambar + refresh di baris atas, input kode full-width di bawah */
+  div:has(> button):has(input) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  div:has(> button):has(input) > *:has(input),
+  div:has(> button):has(input) > input {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
