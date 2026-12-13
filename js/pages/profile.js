@@ -61,13 +61,21 @@ Pages.profile = {
         const avatar = localStorage.getItem(avatarKey) || "";
         const initial = (name.trim()[0] || "S").toUpperCase();
 
-        const savedIds = JSON.parse(localStorage.getItem("nl_saved") || "[]");
+        const rawSaved = JSON.parse(localStorage.getItem("nl_saved") || "[]");
+        const savedIds =
+            typeof data !== "undefined" && Array.isArray(data) && data.length
+                ? rawSaved.filter((id) => data.some((c) => c.name === id || c.id === id))
+                : rawSaved;
+        if (savedIds.length !== rawSaved.length) {
+            localStorage.setItem("nl_saved", JSON.stringify(savedIds));
+        }
+
         const courses = typeof courseData !== "undefined" && Array.isArray(courseData) ? courseData : [];
         const totalCourses = courses.length || 4;
         const completedCourses = courses.filter((x) => {
             const done = JSON.parse(localStorage.getItem("nl_course_" + x.id) || "[]");
             return x.modules && x.modules.length > 0 && done.length >= x.modules.length;
-}).length;
+        }).length;
 
         const minatList = [
             "Tari Tradisional",
@@ -323,10 +331,21 @@ Pages.profile = {
     loadSavedCultures() {
         const wrap = $("#savedList");
         if (!wrap) return;
-        const savedIds = JSON.parse(localStorage.getItem("nl_saved") || "[]");
-        const list = typeof data !== "undefined"
-            ? data.filter((c) => savedIds.includes(c.name) || savedIds.includes(c.id))
-            : [];
+        const rawSaved = JSON.parse(localStorage.getItem("nl_saved") || "[]");
+        const list =
+            typeof data !== "undefined"
+                ? data.filter((c) => rawSaved.includes(c.name) || rawSaved.includes(c.id))
+                : [];
+
+        if (typeof data !== "undefined" && data.length) {
+            const validNames = list.map((c) => c.name);
+            if (validNames.length !== rawSaved.length) {
+                localStorage.setItem("nl_saved", JSON.stringify(validNames));
+            }
+            if ($("#statSavedCount")) $("#statSavedCount").textContent = list.length;
+            const tabBtn = $('[data-ptab="saved"]');
+            if (tabBtn) tabBtn.textContent = `Warisan Tersimpan (${list.length})`;
+        }
 
         wrap.innerHTML = list.length
             ? list
