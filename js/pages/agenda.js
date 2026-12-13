@@ -63,7 +63,16 @@ Pages.agenda = {
         };
 
         const parseEventDate = (str) => {
-            const parts = String(str).trim().split(/\s+/);
+            const s = String(str || "").trim();
+            const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (iso) {
+                return {
+                    year: parseInt(iso[1], 10),
+                    month: parseInt(iso[2], 10) - 1,
+                    day: parseInt(iso[3], 10),
+                };
+            }
+            const parts = s.split(/\s+/);
             if (parts.length < 3) return null;
             const day = parseInt(parts[0], 10);
             const month = shortMonth[parts[1].slice(0, 3).toLowerCase()];
