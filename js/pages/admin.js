@@ -209,7 +209,11 @@ Pages.admin = {
     },
 
     async deleteItem(endpoint, id, label) {
-        if (!confirm(`Yakin ingin menghapus ${label} ini?`)) return false;
+        const ok =
+        typeof confirmAction === "function"
+        ? await confirmAction(`Data ${label} ini akan dihapus permanen dari database.`, `Hapus ${label}?`)
+        : confirm(`Yakin ingin menghapus ${label} ini?`);
+        if (!ok) return false;
         try {
             const res = await fetch(endpoint, {
                 method: "DELETE",

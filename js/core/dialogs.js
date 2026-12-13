@@ -531,3 +531,45 @@ document.addEventListener("click", (e) => {
         closeTopPopovers();
     }
 });
+window.confirmAction = (message, title = "Konfirmasi Hapus") =>
+    new Promise((resolve) => {
+        let d = $("#confirmDialog");
+        if (!d) {
+            d = document.createElement("dialog");
+            d.id = "confirmDialog";
+            d.className = "confirm-dialog";
+            d.innerHTML = `
+                <div class="confirm-dialog-head">
+                    <div class="confirm-dialog-icon"><i data-lucide="trash-2"></i></div>
+                    <h3 id="confirmDialogTitle"></h3>
+                </div>
+                <p id="confirmDialogMsg"></p>
+                <div class="confirm-dialog-actions">
+                    <button type="button" class="btn btn-light" id="confirmNoBtn">Batal</button>
+                    <button type="button" class="btn btn-danger" id="confirmYesBtn">Ya, Hapus</button>
+                </div>
+            `;
+            document.body.appendChild(d);
+        }
+
+        $("#confirmDialogTitle", d).textContent = title;
+        $("#confirmDialogMsg", d).textContent = message;
+
+        const finish = (val) => {
+            if (d.open) d.close();
+            resolve(val);
+        };
+
+        $("#confirmNoBtn", d).onclick = () => finish(false);
+        $("#confirmYesBtn", d).onclick = () => finish(true);
+        d.onclick = (e) => {
+            if (e.target === d) finish(false);
+        };
+        d.oncancel = (e) => {
+            e.preventDefault();
+            finish(false);
+        };
+
+        d.showModal();
+        if (typeof icons === "function") icons();
+    });
