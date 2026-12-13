@@ -779,7 +779,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         const targetUid = isAdmin ? activeThreadUid : uid;
         if (isAdmin) {
             $("#fchatTitle").textContent = activeThreadName || `User #${targetUid}`;
-            $("#fchatSub").textContent = `Balas sebagai ${roleLabel(role)}`;
+            $("#fchatSub").textContent = "Anggota Komunitas";
             headAv.innerHTML = avatarContent(targetUid, activeThreadName);
             headAv.classList.remove("hidden");
             backBtn.classList.remove("hidden");
