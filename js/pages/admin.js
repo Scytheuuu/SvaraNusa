@@ -339,11 +339,11 @@ Pages.admin = {
                         <tr>
                             <td><strong>${u.username}</strong></td>
                             <td>${u.email || "-"}</td>
-                            <td><span class="tag">${u.role || "user"}</span></td>
+                            <td><span class="tag">${!u.role || u.role === "user" ? "anggota" : u.role}</span></td>
                             <td>
                                 <div style="display:flex;gap:8px;align-items:center">
                                     <select data-role-select="${u.id}" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line)">
-                                        <option value="user" ${u.role === "user" ? "selected" : ""}>user</option>
+                                        <option value="user" ${!u.role || u.role === "user" ? "selected" : ""}>anggota</option>
                                         <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
                                         <option value="pemilik" ${u.role === "pemilik" ? "selected" : ""}>pemilik</option>
                                     </select>
