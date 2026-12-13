@@ -636,3 +636,37 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         d.showModal();
         if (typeof icons === "function") icons();
     });
+    // ==============================================================
+// PERTAHANKAN HALAMAN AKTIF & AVATAR SAAT REFRESH
+// ==============================================================
+(function preservePageAndAvatar() {
+    const origRender = window.render;
+    let restored = false;
+
+    if (typeof origRender === "function") {
+        window.render = function (...args) {
+            if (!restored) {
+                restored = true;
+                const savedPage = sessionStorage.getItem("nl_last_page");
+                if (savedPage && typeof Pages !== "undefined" && Pages[savedPage]) {
+                    state.page = savedPage;
+                }
+            } else if (state && state.page) {
+                sessionStorage.setItem("nl_last_page", state.page);
+            }
+            const res = origRender.apply(this, args);
+            if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
+            return res;
+        };
+    }
+
+    document.addEventListener("click", (e) => {
+        if (e.target.closest("#logout")) {
+            sessionStorage.removeItem("nl_last_page");
+        }
+    });
+
+    window.addEventListener("load", () => {
+        if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
+    });
+})();
