@@ -1,6 +1,6 @@
 // ==============================================================
 // CORE: [POP-UP & DROPDOWN] dialog kelas belajar, profil sanggar,
-// detail budaya, detail acara, konfirmasi hapus, cari & notifikasi
+// detail budaya, detail acara, konfirmasi hapus, cari, notifikasi, & chat
 // ==============================================================
 
 let activeCourse = null,
@@ -235,7 +235,7 @@ function formatNotifTime(ts) {
         const method = String(init?.method || "GET").toUpperCase();
         const res = await origFetch(input, init);
 
-        if (["POST", "PUT", "DELETE"].includes(method) && url.includes("api/") && !url.includes("login.php") && !url.includes("register.php")) {
+        if (["POST", "PUT", "DELETE"].includes(method) && url.includes("api/") && !url.includes("login.php") && !url.includes("register.php") && !url.includes("chat.php")) {
             res.clone()
                 .json()
                 .then((out) => {
@@ -594,6 +594,9 @@ document.addEventListener("click", (e) => {
     }
 });
 
+// ==============================================================
+// MODAL KONFIRMASI HAPUS CUSTOM
+// ==============================================================
 window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     new Promise((resolve) => {
         let d = $("#confirmDialog");
@@ -636,40 +639,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         d.showModal();
         if (typeof icons === "function") icons();
     });
-    // ==============================================================
-// PERTAHANKAN HALAMAN AKTIF & AVATAR SAAT REFRESH
-// ==============================================================
-(function preservePageAndAvatar() {
-    const origRender = window.render;
-    let restored = false;
 
-    if (typeof origRender === "function") {
-        window.render = function (...args) {
-            if (!restored) {
-                restored = true;
-                const savedPage = sessionStorage.getItem("nl_last_page");
-                if (savedPage && typeof Pages !== "undefined" && Pages[savedPage]) {
-                    state.page = savedPage;
-                }
-            } else if (state && state.page) {
-                sessionStorage.setItem("nl_last_page", state.page);
-            }
-            const res = origRender.apply(this, args);
-            if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
-            return res;
-        };
-    }
-
-    document.addEventListener("click", (e) => {
-        if (e.target.closest("#logout")) {
-            sessionStorage.removeItem("nl_last_page");
-        }
-    });
-
-    window.addEventListener("load", () => {
-        if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
-    });
-})();
 // ==============================================================
 // FLOATING CHAT ADMIN (USER <-> ADMIN / PEMILIK)
 // ==============================================================
@@ -799,7 +769,9 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
                       const isMine = isAdmin ? m.sender_role !== "user" : m.sender_role === "user";
                       const senderUid = m.sender_id || (m.sender_role === "user" ? m.user_id : "");
                       const av = `<span class="fchat-avatar">${avatarContent(senderUid, m.sender_name)}</span>`;
-                      const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+                      const rawTs = String(m.created_at || "").trim().replace(" ", "T");
+                      const dt = rawTs ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(rawTs) ? rawTs : rawTs + "Z") : new Date();
+                      const jam = dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
                       const delBtn = isAdmin
                           ? `<button type="button" class="fchat-del-btn" data-del-chat="${m.id}" title="Hapus pesan"><i data-lucide="trash-2"></i></button>`
                           : "";
@@ -890,4 +862,39 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         });
         loadChatView();
     };
+})();
+
+// ==============================================================
+// PERTAHANKAN HALAMAN AKTIF & AVATAR SAAT REFRESH
+// ==============================================================
+(function preservePageAndAvatar() {
+    const origRender = window.render;
+    let restored = false;
+
+    if (typeof origRender === "function") {
+        window.render = function (...args) {
+            if (!restored) {
+                restored = true;
+                const savedPage = sessionStorage.getItem("nl_last_page");
+                if (savedPage && typeof Pages !== "undefined" && Pages[savedPage]) {
+                    state.page = savedPage;
+                }
+            } else if (state && state.page) {
+                sessionStorage.setItem("nl_last_page", state.page);
+            }
+            const res = origRender.apply(this, args);
+            if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
+            return res;
+        };
+    }
+
+    document.addEventListener("click", (e) => {
+        if (e.target.closest("#logout")) {
+            sessionStorage.removeItem("nl_last_page");
+        }
+    });
+
+    window.addEventListener("load", () => {
+        if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
+    });
 })();
