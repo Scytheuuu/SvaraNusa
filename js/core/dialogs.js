@@ -690,6 +690,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         <div class="fchat-head">
             <div class="fchat-head-left">
                 <button type="button" class="fchat-icon-btn hidden" id="fchatBackBtn" title="Kembali"><i data-lucide="arrow-left"></i></button>
+                <span class="fchat-avatar lg hidden" id="fchatHeadAvatar"></span>
                 <div>
                     <strong id="fchatTitle">Chat Admin SvaraNusa</strong>
                     <small id="fchatSub">Tanyakan seputar budaya &amp; kontribusi</small>
@@ -709,6 +710,16 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     if (typeof icons === "function") icons();
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const roleLabel = (r) => {
+        const v = (r || "user").toLowerCase();
+        if (v === "pemilik") return "Pemilik";
+        if (v === "admin") return "Admin";
+        return "Anggota";
+    };
+    const avatarContent = (uid, name) => {
+        const av = uid ? localStorage.getItem(`nl_avatar_${uid}`) : "";
+        return av ? `<img src="${av}" alt="">` : esc((String(name || "U").trim()[0] || "U").toUpperCase());
+    };
     const getAuth = () => ({
         uid: localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "",
         name: localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "Pengguna",
@@ -725,11 +736,13 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         const bodyEl = $("#fchatBody");
         const formEl = $("#fchatForm");
         const backBtn = $("#fchatBackBtn");
+        const headAv = $("#fchatHeadAvatar");
 
         if (isAdmin && !activeThreadUid) {
             $("#fchatTitle").textContent = "Pesan Masuk Pengguna";
             $("#fchatSub").textContent = "Pilih pengguna untuk membalas";
             backBtn.classList.add("hidden");
+            headAv.classList.add("hidden");
             formEl.classList.add("hidden");
 
             const res = await fetch("api/chat.php?threads=1").then((r) => r.json()).catch(() => ({ rows: [] }));
@@ -739,9 +752,12 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
                       .map(
                           (t) => `
                         <button type="button" class="fchat-thread-btn" data-chat-uid="${t.user_id}" data-chat-name="${esc(t.username)}">
-                            <div>
-                                <strong>${esc(t.username)}</strong>
-                                <small>${esc(t.last_message)}</small>
+                            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                                <span class="fchat-avatar lg">${avatarContent(t.user_id, t.username)}</span>
+                                <div style="min-width:0">
+                                    <strong>${esc(t.username)}</strong>
+                                    <small>${esc(t.last_message)}</small>
+                                </div>
                             </div>
                             <i data-lucide="chevron-right"></i>
                         </button>`,
@@ -763,11 +779,14 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         const targetUid = isAdmin ? activeThreadUid : uid;
         if (isAdmin) {
             $("#fchatTitle").textContent = activeThreadName || `User #${targetUid}`;
-            $("#fchatSub").textContent = "Balas sebagai Admin / Pemilik";
+            $("#fchatSub").textContent = `Balas sebagai ${roleLabel(role)}`;
+            headAv.innerHTML = avatarContent(targetUid, activeThreadName);
+            headAv.classList.remove("hidden");
             backBtn.classList.remove("hidden");
         } else {
             $("#fchatTitle").textContent = "Chat Admin SvaraNusa";
             $("#fchatSub").textContent = "Tanyakan seputar budaya & kontribusi";
+            headAv.classList.add("hidden");
             backBtn.classList.add("hidden");
         }
         formEl.classList.remove("hidden");
@@ -778,11 +797,15 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
             ? msgs
                   .map((m) => {
                       const isMine = isAdmin ? m.sender_role !== "user" : m.sender_role === "user";
-                      return `
+                      const senderUid = m.sender_id || (m.sender_role === "user" ? m.user_id : "");
+                      const av = `<span class="fchat-avatar">${avatarContent(senderUid, m.sender_name)}</span>`;
+                      const jam = new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+                      const bubble = `
                         <div class="fchat-msg ${isMine ? "mine" : "theirs"}">
                             ${esc(m.message)}
-                            <small>${esc(m.sender_name)} · ${new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</small>
+                            <small>${roleLabel(m.sender_role)} · ${jam}</small>
                         </div>`;
+                      return `<div class="fchat-row ${isMine ? "mine" : "theirs"}">${isMine ? bubble + av : av + bubble}</div>`;
                   })
                   .join("")
             : `<p class="muted" style="text-align:center;margin:auto">Belum ada percakapan. Mulai kirim pesan di bawah.</p>`;

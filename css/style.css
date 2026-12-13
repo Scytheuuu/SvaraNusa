@@ -5006,3 +5006,46 @@ tbody tr:hover td {
   justify-content: center;
   cursor: pointer;
 }
+.fchat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fdebd8;
+  color: #c85a32;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid #eadfd5;
+}
+
+.fchat-avatar.lg {
+  width: 34px;
+  height: 34px;
+  font-size: 14px;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.fchat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fchat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.fchat-row.mine {
+  justify-content: flex-end;
+}
+
+.fchat-row.theirs {
+  justify-content: flex-start;
+}
