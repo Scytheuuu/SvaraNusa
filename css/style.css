@@ -5578,22 +5578,18 @@ input:-webkit-autofill:focus {
     flex-shrink: 0;
   }
 }
-@media (max-width: 768px) {
-  html,
-  body,
-  .main {
-    overflow-x: clip !important;
-  }
+/* =========================================
+   RESPONSIF MOBILE, BOTTOM TAB BAR & CHAT
+   ========================================= */
+.mobile-bottom-nav,
+.mobile-chat-btn {
+  display: none;
+}
 
-  .topbar {
-    position: -webkit-sticky;
-    position: sticky;
-    top: 10px;
-    z-index: 1000;
-  }
-  @media (max-width: 900px) {
+@media (max-width: 900px) {
   .main {
     padding-top: 76px !important;
+    padding-bottom: 88px !important;
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -5649,5 +5645,326 @@ input:-webkit-autofill:focus {
   .profile-shell > *:first-child {
     position: static !important;
     top: auto !important;
+  }
+
+  /* Sembunyikan tombol Chat Admin mengambang di bawah saat di HP */
+  .svara-desktop-chat-fab {
+    display: none !important;
+  }
+
+  /* Tombol ikon Chat Admin di dalam topbar */
+  .mobile-chat-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f5efe6;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .mobile-chat-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Floating Bottom Tab Bar 5 Menu */
+  .mobile-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 16px);
+    max-width: 520px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(28, 20, 16, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    z-index: 999;
+    gap: 2px;
+  }
+
+  .mobile-bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border: none;
+    background: transparent;
+    color: rgba(245, 239, 230, 0.68);
+    font-size: 10.5px;
+    font-weight: 500;
+    border-radius: 14px;
+    cursor: pointer;
+    min-width: 0;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .mobile-bottom-item svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  .mobile-bottom-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-bottom-item.active {
+    background: rgba(224, 122, 47, 0.18);
+    color: #f3934a;
+    font-weight: 600;
+  }
+
+  /* Popup chat terbuka rapi di atas bottom tab bar */
+  .fchat-window,
+  .fchat-panel,
+  .fchat-box {
+    width: calc(100vw - 20px) !important;
+    max-width: 360px !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: 80px !important;
+    max-height: 70vh !important;
+    max-height: 70dvh !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  .main {
+    overflow-x: clip !important;
+  }
+
+  main,
+  section,
+  article,
+  aside,
+  header,
+  footer,
+  form,
+  .main > *,
+  .card,
+  .panel {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  [class*="grid"]:not(.stats-grid):not([class*="stat"]) {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tabs,
+  .filter-bar,
+  .filters,
+  .btn-group,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  h1, h2, h3, p, a, span, td, th {
+    overflow-wrap: break-word;
+  }
+
+  .leaflet-container {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  img:not(.leaflet-tile):not(.leaflet-marker-icon) {
+    max-width: 100%;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: auto;
+  }
+
+  .confirm-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: 380px !important;
+    padding: 18px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-chat-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .topbar > * {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .topbar .brand,
+  .topbar .logo,
+  .topbar [class*="brand"] {
+    font-size: 14.5px !important;
+    gap: 6px !important;
+  }
+
+  .topbar .nav-actions,
+  .topbar .topbar-actions,
+  .topbar .actions {
+    gap: 4px !important;
+    flex-shrink: 0;
+  }
+}
+/* =========================================
+   BOTTOM TAB BAR & CHAT TOPBAR (MOBILE ONLY)
+   ========================================= */
+.mobile-bottom-nav,
+.mobile-chat-btn {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding-bottom: 88px !important;
+  }
+
+  /* Sembunyikan tombol Chat Admin mengambang di bawah saat di HP */
+  .svara-desktop-chat-fab {
+    display: none !important;
+  }
+
+  /* Tombol ikon Chat Admin di dalam topbar (sebelah Search & Lonceng) */
+  .mobile-chat-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f5efe6;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .mobile-chat-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Floating Bottom Tab Bar 5 Menu */
+  .mobile-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 16px);
+    max-width: 520px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(28, 20, 16, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    z-index: 999;
+    gap: 2px;
+  }
+
+  .mobile-bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border: none;
+    background: transparent;
+    color: rgba(245, 239, 230, 0.68);
+    font-size: 10.5px;
+    font-weight: 500;
+    border-radius: 14px;
+    cursor: pointer;
+    min-width: 0;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .mobile-bottom-item svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  .mobile-bottom-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-bottom-item.active {
+    background: rgba(224, 122, 47, 0.18);
+    color: #f3934a;
+    font-weight: 600;
+  }
+
+  /* Popup chat terbuka rapi di atas bottom tab bar */
+  .fchat-window,
+  .fchat-panel,
+  .fchat-box {
+    bottom: 80px !important;
+    max-height: 70dvh !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-chat-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .topbar .brand,
+  .topbar .logo,
+  .topbar [class*="brand"] {
+    font-size: 14.5px !important;
   }
 }
