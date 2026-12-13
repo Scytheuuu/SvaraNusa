@@ -48,16 +48,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 if ($_SERVER["REQUEST_METHOD"] === "PUT") {
     $data = json_decode(file_get_contents("php://input"), true);
-    $id = (int)($data["id"] ?? 0);
-    $status = $data["status"] ?? "";
+    if (!is_array($data)) $data = [];
 
-    if (!$id || !in_array($status, ["Disetujui", "Ditolak"], true)) {
+    $hasValidId = isset($data["id"]) && $data["id"] !== "" && is_numeric($data["id"]) && (int)$data["id"] >= 0;
+    $id = $hasValidId ? (int)$data["id"] : -1;
+    $status = trim((string)($data["status_verifikasi"] ?? $data["status"] ?? ""));
+
+    if ($id < 0 || !in_array($status, ["Disetujui", "Ditolak"], true)) {
         http_response_code(400);
         echo json_encode(["ok" => false, "message" => "Status tidak valid."]);
         exit;
     }
 
-    $stmt = $pdo->prepare("UPDATE sanggar SET status_verifikasi = ? WHERE id = ?");
+    $sql = $id === 0
+        ? "UPDATE sanggar SET status_verifikasi = ? WHERE id = ? LIMIT 1"
+        : "UPDATE sanggar SET status_verifikasi = ? WHERE id = ?";
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([$status, $id]);
     echo json_encode(["ok" => true, "message" => "Status pendaftaran sanggar diperbarui menjadi $status."]);
     exit;
