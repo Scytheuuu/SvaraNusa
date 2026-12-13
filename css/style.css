@@ -5402,3 +5402,19 @@ input:-webkit-autofill:focus {
     min-width: 0 !important;
   }
 }
+@media (max-width: 640px) {
+  /* Hanya target baris Captcha (punya canvas + tombol refresh, bukan form/password) */
+  div:has(canvas):has(> button):not(:has(input[type="password"])) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  div:has(canvas):has(> button):not(:has(input[type="password"])) > *:has(input),
+  div:has(canvas):has(> button):not(:has(input[type="password"])) > input {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
