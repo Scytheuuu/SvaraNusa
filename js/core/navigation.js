@@ -40,3 +40,13 @@ $$("[data-dd]").forEach(
 document.addEventListener("click", (e) => {
     if (!e.target.closest(".dd-wrap")) closeDD();
 });
+window.addEventListener(
+    "scroll",
+    () => {
+        const topbar = document.querySelector(".topbar");
+        if (topbar) {
+            topbar.classList.toggle("scrolled", window.scrollY > 36);
+        }
+    },
+    { passive: true },
+);

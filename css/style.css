@@ -4591,3 +4591,74 @@ tbody tr:hover td {
 }
 .profile-identity { display: block !important; text-align: center !important; }
 .profile-avatar-wrap { margin: -48px auto 12px !important; }
+/* === FLOATING PILL NAVBAR + SHRINK ON SCROLL === */
+.main {
+  overflow-x: clip !important;
+}
+
+.topbar {
+  position: sticky !important;
+  top: 14px !important;
+  z-index: 60 !important;
+  width: calc(100% - 32px) !important;
+  max-width: 1220px !important;
+  margin: 14px auto 0 !important;
+  padding: 10px 18px !important;
+  border-radius: 999px !important;
+  background: rgba(24, 17, 15, 0.78) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34) !important;
+  overflow: visible !important;
+  transition: max-width 0.28s ease, padding 0.28s ease, background 0.28s ease, top 0.28s ease, box-shadow 0.28s ease;
+}
+
+.topbar .top-brand img {
+  transition: height 0.25s ease;
+}
+
+.topbar .tnav-item,
+.topbar .dd-trigger {
+  transition: font-size 0.25s ease, padding 0.25s ease;
+}
+
+/* Saat halaman di-scroll ke bawah: pill menyusut halus */
+.topbar.scrolled {
+  top: 10px !important;
+  max-width: 1020px !important;
+  padding: 6px 14px !important;
+  background: rgba(18, 13, 11, 0.92) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48) !important;
+}
+
+.topbar.scrolled .top-brand img {
+  height: 27px !important;
+}
+
+.topbar.scrolled .tnav-item,
+.topbar.scrolled .dd-trigger {
+  font-size: 12.5px !important;
+  padding: 6px 10px !important;
+}
+
+.topbar.scrolled .icon-btn,
+.topbar.scrolled .acct-btn {
+  transform: scale(0.92);
+}
+
+/* Pastikan dropdown tetap muncul rapi di bawah pill */
+.topbar .dd-menu {
+  top: calc(100% + 12px) !important;
+}
+
+@media (max-width: 960px) {
+  .topbar {
+    width: calc(100% - 20px) !important;
+    padding: 8px 14px !important;
+  }
+  .topbar .topnav.open {
+    top: calc(100% + 10px) !important;
+    border-radius: 18px !important;
+  }
+}
