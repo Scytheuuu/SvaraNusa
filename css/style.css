@@ -5071,3 +5071,122 @@ tbody tr:hover td {
   width: 14px;
   height: 14px;
 }
+/* =========================================
+   RESPONSIF MOBILE & TABLET
+   ========================================= */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  /* Navbar Floating Pill lebih ringkas di tablet/HP */
+  .topbar {
+    width: calc(100% - 20px);
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 22px;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .topbar.scrolled {
+    width: calc(100% - 20px);
+    padding: 8px 14px;
+    border-radius: 20px;
+  }
+
+  .topbar nav {
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(120, 75, 40, 0.1);
+  }
+
+  .topbar nav a,
+  .topbar nav button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+
+  /* Halaman Profil jadi 1 kolom & nonaktifkan sticky */
+  .profile-shell {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+
+  .profile-shell > *:first-child {
+    position: static !important;
+    top: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding-top: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* Tabel Admin & data bisa digeser horizontal tanpa merusak layout */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  /* Paksa grid multi-kolom menjadi 1 kolom di HP */
+  .grid,
+  .cards-grid,
+  .catalog-grid,
+  .stats-grid,
+  .form-row,
+  .two-col {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Mencegah auto-zoom di HP saat mengetik di form */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+
+  /* Modal konfirmasi tengah pas di layar HP */
+  .confirm-dialog {
+    width: min(400px, calc(100vw - 28px)) !important;
+    padding: 18px !important;
+  }
+
+  /* Floating Chat Admin responsif di layar kecil */
+  .fchat-window,
+  .fchat-panel,
+  .fchat-box {
+    width: min(370px, calc(100vw - 24px)) !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: 76px !important;
+    max-height: 74dvh !important;
+  }
+
+  .fchat-launcher,
+  .fchat-toggle,
+  .fchat-fab {
+    right: 14px !important;
+    bottom: 14px !important;
+  }
+}
