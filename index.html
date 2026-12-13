@@ -227,7 +227,28 @@
                         <button class="tnav-item" data-page="map">Peta Budaya</button>
                         <button class="tnav-item" data-page="agenda">Agenda &amp; Acara</button>
                         <button class="tnav-item" data-page="sanggar">Sanggar &amp; Maestro</button>
-                        <button class="tnav-item" data-page="learn">Belajar</button>
+                        <div class="dd-wrap">
+                        <button
+                            class="dd-trigger"
+                            type="button"
+                            data-dd="belajar"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                        >
+                            Belajar
+                            <i data-lucide="chevron-down"></i>
+                        </button>
+                        <div class="dd-menu" id="dd-belajar">
+                            <button class="tnav-item" data-page="learn">
+                                <i data-lucide="graduation-cap"></i>
+                                Kelas Pembelajaran
+                            </button>
+                            <button class="tnav-item" id="createCourseMenuBtn" data-page="createCourse">
+                                <i data-lucide="plus-circle"></i>
+                                Buat Kelas Baru
+                            </button>
+                        </div>
+                    </div>
                         <div class="dd-wrap">
                             <button
                                 class="dd-trigger"
