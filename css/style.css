@@ -5591,3 +5591,63 @@ input:-webkit-autofill:focus {
     top: 10px;
     z-index: 1000;
   }
+  @media (max-width: 900px) {
+  .main {
+    padding-top: 76px !important;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* Paksa Floating Pill Navbar selalu mengikuti scroll di Android & iPhone */
+  .topbar,
+  .topbar.scrolled {
+    position: fixed !important;
+    top: 10px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 1000 !important;
+    width: calc(100% - 16px) !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    border-radius: 18px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Sembunyikan menu nav di mobile sampai hamburger diklik */
+  .topbar nav:not(.open):not(.active):not(.show):not(.is-open) {
+    display: none;
+  }
+
+  .topbar.open nav,
+  .topbar.active nav,
+  .topbar.show nav,
+  .topbar.is-open nav,
+  .topbar nav.open,
+  .topbar nav.active,
+  .topbar nav.show,
+  .topbar nav.is-open {
+    display: flex !important;
+  }
+
+  /* Kartu statistik tetap 2x2 rapi di HP */
+  .stats-grid,
+  [class*="stat"][class*="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  /* Profil 1 kolom */
+  .profile-shell {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .profile-shell > *:first-child {
+    position: static !important;
+    top: auto !important;
+  }
+}
