@@ -5511,3 +5511,70 @@ input:-webkit-autofill:focus {
     top: auto !important;
   }
 }
+@media (max-width: 900px) {
+  .main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .topbar,
+  .topbar.scrolled {
+    width: calc(100% - 16px) !important;
+    max-width: 100% !important;
+    padding: 6px 10px !important;
+    border-radius: 18px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Sembunyikan menu nav di mobile sampai hamburger diklik */
+  .topbar nav:not(.open):not(.active):not(.show):not(.is-open) {
+    display: none;
+  }
+
+  .topbar.open nav,
+  .topbar.active nav,
+  .topbar.show nav,
+  .topbar.is-open nav,
+  .topbar nav.open,
+  .topbar nav.active,
+  .topbar nav.show,
+  .topbar nav.is-open {
+    display: flex !important;
+  }
+
+  /* Profil 1 kolom */
+  .profile-shell {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .profile-shell > *:first-child {
+    position: static !important;
+    top: auto !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Pastikan logo + 3 ikon kanan muat rapi di dalam pill 360px */
+  .topbar > * {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .topbar .brand,
+  .topbar .logo,
+  .topbar [class*="brand"] {
+    font-size: 16px !important;
+    gap: 6px !important;
+  }
+
+  .topbar .nav-actions,
+  .topbar .topbar-actions,
+  .topbar .actions {
+    gap: 4px !important;
+    flex-shrink: 0;
+  }
+}
