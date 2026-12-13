@@ -115,7 +115,7 @@ $("#login").onsubmit = async (e) => {
     const password = e.target.elements.password.value;
 
     try {
-        const res = await fetch("API/login.php", {
+        const res = await fetch("api/login.php", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -166,7 +166,7 @@ $("#signup").onsubmit = async (e) => {
     }
 
     try {
-        const res = await fetch("API/register.php", {
+        const res = await fetch("api/register.php", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, email, no_telp, password }),
