@@ -18,7 +18,43 @@ const Pages = {};
 function icons() {
     if (window.lucide) lucide.createIcons();
 }
+let mobileToastTimer = null;
 function toast(msg) {
+    if (window.innerWidth <= 900) {
+        let d = document.getElementById("mobileToastDialog");
+        if (!d) {
+            d = document.createElement("dialog");
+            d.id = "mobileToastDialog";
+            d.className = "confirm-dialog";
+            d.innerHTML = `
+                <div class="confirm-dialog-head">
+                    <div class="confirm-dialog-icon" style="background:rgba(224,122,47,0.14);color:#e07a2f">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <h3>Informasi</h3>
+                </div>
+                <p id="mobileToastMsg"></p>
+                <div class="confirm-dialog-actions">
+                    <button type="button" class="btn btn-primary" id="mobileToastOkBtn">Oke</button>
+                </div>
+            `;
+            document.body.appendChild(d);
+            d.addEventListener("click", (e) => {
+                if (e.target === d && d.open) d.close();
+            });
+            d.querySelector("#mobileToastOkBtn").onclick = () => {
+                if (d.open) d.close();
+            };
+        }
+        d.querySelector("#mobileToastMsg").textContent = String(msg || "");
+        if (!d.open) d.showModal();
+        if (mobileToastTimer) clearTimeout(mobileToastTimer);
+        mobileToastTimer = setTimeout(() => {
+            if (d.open) d.close();
+        }, 2800);
+        return;
+    }
+
     $("#toastHost").innerHTML = `<div class="toast">${msg}</div>`;
     setTimeout(() => ($("#toastHost").innerHTML = ""), 2800);
 }
