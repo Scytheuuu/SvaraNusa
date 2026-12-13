@@ -175,6 +175,101 @@ $("#detailDialog").addEventListener("click", (e) => {
 });
 
 // ==============================================================
+// SISTEM NOTIFIKASI AKTIVITAS (TAMBAH, UBAH, HAPUS)
+// ==============================================================
+function getNotifKey() {
+    const uid = localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "guest";
+    return `nl_notifs_${uid}`;
+}
+
+function getBellNotifs() {
+    try {
+        return JSON.parse(localStorage.getItem(getNotifKey()) || "[]");
+    } catch {
+        return [];
+    }
+}
+
+function updateNotifDot() {
+    const dot = $("#notifBtn .dot");
+    if (!dot) return;
+    const hasUnread = getBellNotifs().some((n) => !n.read);
+    dot.style.display = hasUnread ? "block" : "none";
+}
+
+function pushBellNotif(title, sub, icon = "bell", page = "dashboard") {
+    const list = getBellNotifs();
+    list.unshift({
+        id: Date.now(),
+        title,
+        sub,
+        icon,
+        page,
+        time: Date.now(),
+        read: false,
+    });
+    localStorage.setItem(getNotifKey(), JSON.stringify(list.slice(0, 20)));
+    updateNotifDot();
+}
+
+function formatNotifTime(ts) {
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return "Baru saja";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} mnt lalu`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr} jam lalu`;
+    return new Date(ts).toLocaleDateString("id-ID");
+}
+
+// Otomatis catat setiap POST / PUT / DELETE ke api/*.php yang berhasil
+(function hookApiNotifications() {
+    if (window.__svNotifFetchHooked) return;
+    window.__svNotifFetchHooked = true;
+    const origFetch = window.fetch.bind(window);
+
+    window.fetch = async (input, init = {}) => {
+        const url = typeof input === "string" ? input : input?.url || "";
+        const method = String(init?.method || "GET").toUpperCase();
+        const res = await origFetch(input, init);
+
+        if (["POST", "PUT", "DELETE"].includes(method) && url.includes("api/") && !url.includes("login.php") && !url.includes("register.php")) {
+            res.clone()
+                .json()
+                .then((out) => {
+                    if (!res.ok || out?.ok === false) return;
+                    const msg = out?.message || "Perubahan berhasil disimpan.";
+
+                    if (url.includes("contribute.php")) {
+                        if (method === "POST") pushBellNotif("Kontribusi Dikirim", msg, "send", "profile");
+                        else if (method === "PUT") pushBellNotif("Verifikasi Kontribusi", msg, "check-circle-2", "admin");
+                        else if (method === "DELETE") pushBellNotif("Kontribusi Dihapus", msg, "trash-2", "admin");
+                    } else if (url.includes("agenda.php")) {
+                        if (method === "POST") pushBellNotif("Agenda Diajukan", msg, "calendar-plus", "agenda");
+                        else if (method === "PUT") pushBellNotif("Verifikasi Agenda", msg, "check-circle-2", "admin");
+                        else if (method === "DELETE") pushBellNotif("Agenda Dihapus", msg, "trash-2", "admin");
+                    } else if (url.includes("sanggar.php")) {
+                        if (method === "POST") pushBellNotif("Sanggar Didaftarkan", msg, "users", "sanggar");
+                        else if (method === "PUT") pushBellNotif("Verifikasi Sanggar", msg, "check-circle-2", "admin");
+                        else if (method === "DELETE") pushBellNotif("Sanggar Dihapus", msg, "trash-2", "admin");
+                    } else if (url.includes("courses.php")) {
+                        if (method === "POST") pushBellNotif("Kelas Baru Dipublikasikan", msg, "graduation-cap", "learn");
+                        else if (method === "DELETE") pushBellNotif("Kelas Pembelajaran Dihapus", msg, "trash-2", "admin");
+                    } else if (url.includes("users.php") && method === "PUT") {
+                        pushBellNotif("Akun / Role Diperbarui", msg, "user-cog", "profile");
+                    } else if (url.includes("donate.php") && method === "POST") {
+                        pushBellNotif("Donasi Berhasil", msg, "heart-handshake", "donate");
+                    }
+                })
+                .catch(() => {});
+        }
+        return res;
+    };
+})();
+
+document.addEventListener("DOMContentLoaded", updateNotifDot);
+
+// ==============================================================
 // DROPDOWN CARI & NOTIFIKASI DI TOPBAR
 // ==============================================================
 const topSearch = document.createElement("button");
@@ -311,32 +406,35 @@ async function ensureNotifPopover() {
         wrap.appendChild(pop);
     }
 
-    const items = [];
-    if (events.length) {
-        const nextEv = events[0];
-        items.push({
-            icon: "calendar",
-            title: `Agenda terdekat: ${nextEv[1]}`,
-            sub: `${nextEv[0]} · ${nextEv[2]} (${nextEv[3]})`,
-            action: () => {
-                state.page = "agenda";
-                render();
-            },
-        });
-    }
+    // Tandai semua aktivitas sudah dibaca saat lonceng dibuka
+    const activityList = getBellNotifs().map((n) => ({ ...n, read: true }));
+    localStorage.setItem(getNotifKey(), JSON.stringify(activityList));
+    updateNotifDot();
 
-    const role = localStorage.getItem("nl_role") || "user";
+    const items = activityList.map((n) => ({
+        icon: n.icon || "bell",
+        title: n.title,
+        sub: `${n.sub} · ${formatNotifTime(n.time)}`,
+        action: () => {
+            state.page = n.page || "dashboard";
+            render();
+        },
+    }));
+
+    const role = localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user";
     if (role === "admin" || role === "pemilik") {
         try {
+            const toRows = (raw) => (Array.isArray(raw) ? raw : raw?.rows || []);
+            const isPend = (s) => (s || "").toLowerCase().includes("menunggu");
             const [r1, r2, r3] = await Promise.all([
                 fetch("api/contribute.php").then((r) => r.json()).catch(() => []),
                 fetch("api/agenda.php").then((r) => r.json()).catch(() => []),
                 fetch("api/sanggar.php").then((r) => r.json()).catch(() => []),
             ]);
             const pendingCount =
-                (Array.isArray(r1) ? r1.filter((x) => x.status_verifikasi === "Menunggu Verifikasi").length : 0) +
-                (Array.isArray(r2) ? r2.filter((x) => x.status_verifikasi === "Menunggu Verifikasi").length : 0) +
-                (Array.isArray(r3) ? r3.filter((x) => x.status_verifikasi === "Menunggu Verifikasi").length : 0);
+                toRows(r1).filter((x) => isPend(x.status_verifikasi)).length +
+                toRows(r2).filter((x) => isPend(x.status_verifikasi)).length +
+                toRows(r3).filter((x) => isPend(x.status_verifikasi)).length;
 
             if (pendingCount > 0) {
                 items.unshift({
@@ -352,30 +450,50 @@ async function ensureNotifPopover() {
         } catch (err) {}
     }
 
-    items.push({
-        icon: "sparkles",
-        title: `Selamat datang di SvaraNusa, ${state.name || "Pengguna"}!`,
-        sub: "Jelajahi warisan budaya, ikuti kelas belajar, atau kirim kontribusi daerah Anda.",
-        action: () => {
-            state.page = "contribute";
-            render();
-        },
-    });
+    if (events.length) {
+        const nextEv = events[0];
+        items.push({
+            icon: "calendar",
+            title: `Agenda terdekat: ${nextEv[1]}`,
+            sub: `${nextEv[0]} · ${nextEv[2]} (${nextEv[3]})`,
+            action: () => {
+                state.page = "agenda";
+                render();
+            },
+        });
+    }
 
     pop.innerHTML = `
-        <div class="nav-pop-head nav-pop-head-title">
+        <div class="nav-pop-head nav-pop-head-title" style="display:flex;justify-content:space-between;align-items:center">
             <strong>Notifikasi</strong>
-            <span>${items.length} info</span>
+            <div style="display:flex;gap:10px;align-items:center">
+                <span>${items.length} info</span>
+                ${activityList.length ? `<button type="button" class="text-link" id="clearNotifsBtn" style="font-size:12px">Bersihkan</button>` : ""}
+            </div>
         </div>
         <div class="nav-pop-body">
-            ${items
-                .map(
-                    (it, idx) =>
-                        `<button type="button" class="nav-pop-item" data-notif-idx="${idx}"><i data-lucide="${it.icon}"></i><div><strong>${it.title}</strong><small>${it.sub}</small></div></button>`,
-                )
-                .join("")}
+            ${
+                items.length
+                    ? items
+                          .map(
+                              (it, idx) =>
+                                  `<button type="button" class="nav-pop-item" data-notif-idx="${idx}"><i data-lucide="${it.icon}"></i><div><strong>${it.title}</strong><small>${it.sub}</small></div></button>`,
+                          )
+                          .join("")
+                    : `<div class="nav-pop-empty">Belum ada notifikasi aktivitas.</div>`
+            }
         </div>
     `;
+
+    const clearBtn = $("#clearNotifsBtn", pop);
+    if (clearBtn) {
+        clearBtn.onclick = async (e) => {
+            e.stopPropagation();
+            localStorage.removeItem(getNotifKey());
+            updateNotifDot();
+            await ensureNotifPopover();
+        };
+    }
 
     $$("[data-notif-idx]", pop).forEach((b) => {
         b.onclick = () => {
