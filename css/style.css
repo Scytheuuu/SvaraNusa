@@ -5190,3 +5190,173 @@ body {
     bottom: 14px !important;
   }
 }
+/* =========================================
+   RESPONSIF MOBILE & TABLET (ANDROID + IOS)
+   ========================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 900px) {
+  .main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* Navbar Floating Pill aman di layar sempit */
+  .topbar,
+  .topbar.scrolled {
+    width: calc(100% - 16px) !important;
+    max-width: 100% !important;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 8px 12px !important;
+    border-radius: 18px !important;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .topbar nav {
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(120, 75, 40, 0.1);
+  }
+
+  .topbar nav a,
+  .topbar nav button {
+    font-size: 12px;
+    padding: 5px 9px;
+    white-space: nowrap;
+  }
+
+  /* Profil 1 kolom */
+  .profile-shell {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .profile-shell > *:first-child {
+    position: static !important;
+    top: auto !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Cegah anak flex/grid mendorong lebar layar 360px */
+  main,
+  section,
+  article,
+  aside,
+  header,
+  footer,
+  form,
+  .main,
+  .main > *,
+  .card,
+  .panel {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Paksa semua grid menjadi 1 kolom di HP */
+  [class*="grid"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Bungkus baris tab, filter, dan grup tombol agar tidak kepotong */
+  .tabs,
+  .filter-bar,
+  .filters,
+  .btn-group,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  /* Teks panjang tidak meluber keluar kartu */
+  h1, h2, h3, p, a, span, td, th {
+    overflow-wrap: break-word;
+  }
+
+  /* Peta Leaflet & gambar responsif tanpa merusak tile peta */
+  .leaflet-container {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  img:not(.leaflet-tile):not(.leaflet-marker-icon) {
+    max-width: 100%;
+  }
+
+  /* Tabel Admin swipeable horizontal */
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  /* Cegah auto-zoom input di browser HP */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: auto;
+  }
+
+  /* Modal konfirmasi & Floating Chat pas di layar 360px */
+  .confirm-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: 380px !important;
+    padding: 18px !important;
+  }
+
+  .fchat-window,
+  .fchat-panel,
+  .fchat-box {
+    width: calc(100vw - 20px) !important;
+    max-width: 360px !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: 72px !important;
+    max-height: 72vh !important;
+    max-height: 72dvh !important;
+  }
+
+  .fchat-launcher,
+  .fchat-toggle,
+  .fchat-fab {
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+}
