@@ -89,7 +89,13 @@ window.addEventListener(
             align-items: center !important;
           }
           .svara-desktop-chat-fab {
-            display: none !important;
+            position: fixed !important;
+            left: -9999px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            width: 1px !important;
+            height: 1px !important;
+            overflow: hidden !important;
           }
           .mobile-drawer-chat {
             -webkit-appearance: none !important;
@@ -111,25 +117,17 @@ window.addEventListener(
             cursor: pointer !important;
             text-align: left !important;
           }
-          .mobile-bottom-nav {
-            display: grid !important;
-            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-            align-items: center !important;
-            position: fixed !important;
-            bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-            left: 50% !important;
-            transform: translateX(-50%) !important;
-            width: calc(100% - 16px) !important;
-            max-width: 520px !important;
-            padding: 6px !important;
-            background: rgba(28, 20, 16, 0.94) !important;
-            backdrop-filter: blur(14px) !important;
-            -webkit-backdrop-filter: blur(14px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
-            border-radius: 20px !important;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
-            z-index: 9999 !important;
-            gap: 2px !important;
+          [class*="fchat"]:not(.svara-desktop-chat-fab) {
+            z-index: 10000 !important;
+          }
+          .fchat-window,
+          .fchat-panel,
+          .fchat-box,
+          [id*="fchat"]:not(button) {
+            bottom: 84px !important;
+            max-height: 68vh !important;
+            max-height: 68dvh !important;
+            z-index: 10000 !important;
           }
           .mobile-bottom-item {
             -webkit-appearance: none !important;
