@@ -24,14 +24,14 @@ if ($method === "POST") {
   }
 
   $userId = isset($body["user_id"]) && $body["user_id"] !== "" ? (int)$body["user_id"] : null;
-  $nama = trim((string)($body["nama_warisan"] ?? $body["nama"] ?? ""));
+  $namaWarisan = trim((string)($body["nama_warisan"] ?? $body["nama"] ?? ""));
   $kategori = trim((string)($body["kategori"] ?? ""));
   $daerah = trim((string)($body["daerah"] ?? ""));
   $statusPelestarian = trim((string)($body["status_pelestarian"] ?? "Aktif"));
   $deskripsi = trim((string)($body["deskripsi"] ?? ""));
   $referensi = trim((string)($body["referensi"] ?? ""));
 
-  if ($nama === "" || $kategori === "" || $daerah === "") {
+  if ($namaWarisan === "" || $kategori === "" || $daerah === "") {
     http_response_code(400);
     echo json_encode(["ok" => false, "message" => "Nama budaya, kategori, dan daerah wajib diisi."]);
     exit;
@@ -61,10 +61,10 @@ if ($method === "POST") {
 
   try {
     $stmt = $pdo->prepare(
-      "INSERT INTO kontribusi (user_id, nama, kategori, daerah, status_pelestarian, deskripsi, referensi, foto, status)
+      "INSERT INTO kontribusi (user_id, nama_warisan, kategori, daerah, status_pelestarian, deskripsi, referensi, foto, status_verifikasi)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu')"
     );
-    $stmt->execute([$userId, $nama, $kategori, $daerah, $statusPelestarian, $deskripsi, $referensi, $fotoPath]);
+    $stmt->execute([$userId, $namaWarisan, $kategori, $daerah, $statusPelestarian, $deskripsi, $referensi, $fotoPath]);
 
     echo json_encode([
       "ok" => true,
@@ -84,18 +84,19 @@ if ($method === "PUT") {
   $hasValidId = isset($data["id"]) && $data["id"] !== "" && is_numeric($data["id"]) && (int)$data["id"] >= 0;
   $id = $hasValidId ? (int)$data["id"] : -1;
 
-  $rawStatus = strtolower(trim((string)($data["status"] ?? $data["action"] ?? $data["aksi"] ?? "")));
+  $rawStatus = strtolower(trim((string)($data["status_verifikasi"] ?? $data["status"] ?? $data["action"] ?? $data["aksi"] ?? "")));
   $statusMap = [
-    "disetujui" => "Disetujui",
-    "setujui"   => "Disetujui",
-    "approve"   => "Disetujui",
-    "approved"  => "Disetujui",
-    "ditolak"   => "Ditolak",
-    "tolak"     => "Ditolak",
-    "reject"    => "Ditolak",
-    "rejected"  => "Ditolak",
-    "menunggu"  => "Menunggu",
-    "pending"   => "Menunggu"
+    "disetujui"           => "Disetujui",
+    "setujui"             => "Disetujui",
+    "approve"             => "Disetujui",
+    "approved"            => "Disetujui",
+    "ditolak"             => "Ditolak",
+    "tolak"               => "Ditolak",
+    "reject"              => "Ditolak",
+    "rejected"            => "Ditolak",
+    "menunggu"            => "Menunggu",
+    "menunggu verifikasi" => "Menunggu",
+    "pending"             => "Menunggu"
   ];
   $status = $statusMap[$rawStatus] ?? "";
 
@@ -107,8 +108,8 @@ if ($method === "PUT") {
 
   try {
     $sql = $id === 0
-      ? "UPDATE kontribusi SET status = ? WHERE id = ? LIMIT 1"
-      : "UPDATE kontribusi SET status = ? WHERE id = ?";
+      ? "UPDATE kontribusi SET status_verifikasi = ? WHERE id = ? LIMIT 1"
+      : "UPDATE kontribusi SET status_verifikasi = ? WHERE id = ?";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$status, $id]);
 
