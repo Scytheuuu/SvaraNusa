@@ -62,8 +62,12 @@ Pages.profile = {
         const initial = (name.trim()[0] || "S").toUpperCase();
 
         const savedIds = JSON.parse(localStorage.getItem("nl_saved") || "[]");
-        const doneLessons = JSON.parse(localStorage.getItem("nl_done_lessons") || "[]");
-        const totalCourses = typeof COURSES !== "undefined" && Array.isArray(COURSES) ? COURSES.length : 4;
+        const courses = typeof courseData !== "undefined" && Array.isArray(courseData) ? courseData : [];
+        const totalCourses = courses.length || 4;
+        const completedCourses = courses.filter((x) => {
+            const done = JSON.parse(localStorage.getItem("nl_course_" + x.id) || "[]");
+            return x.modules && x.modules.length > 0 && done.length >= x.modules.length;
+}).length;
 
         const minatList = [
             "Tari Tradisional",
@@ -107,7 +111,7 @@ Pages.profile = {
                             <span>Tersimpan</span>
                         </div>
                         <div class="profile-stat-box">
-                            <strong>${doneLessons.length}/${totalCourses}</strong>
+                            <strong>${completedCourses}/${totalCourses}</strong>
                             <span>Kelas</span>
                         </div>
                     </div>
@@ -320,8 +324,8 @@ Pages.profile = {
         const wrap = $("#savedList");
         if (!wrap) return;
         const savedIds = JSON.parse(localStorage.getItem("nl_saved") || "[]");
-        const list = typeof CULTURES !== "undefined"
-            ? CULTURES.filter((c) => savedIds.includes(c.id))
+        const list = typeof data !== "undefined"
+            ? data.filter((c) => savedIds.includes(c.name) || savedIds.includes(c.id))
             : [];
 
         wrap.innerHTML = list.length
@@ -330,10 +334,10 @@ Pages.profile = {
                       (c) => `
                     <div class="profile-activity-item">
                         <div>
-                            <strong>${c.nama || c.name}</strong>
-                            <div class="muted" style="font-size:12px">${c.daerah || c.region || ""} · ${c.kategori || ""}</div>
+                            <strong>${c.name}</strong>
+                            <div class="muted" style="font-size:12px">${c.place || ""} · ${c.category || ""}</div>
                         </div>
-                        <button type="button" class="btn btn-light" style="padding:6px 12px" onclick="openCulture && openCulture('${c.id}')">Lihat</button>
+                        <button type="button" class="btn btn-light" style="padding:6px 12px" onclick="openCulture && openCulture('${String(c.name).replace(/'/g, "\\'")}')">Lihat</button>
                     </div>`,
                   )
                   .join("")
