@@ -1,100 +1,136 @@
 <?php
-require_once "db.php";
+header("Content-Type: application/json; charset=utf-8");
+require_once __DIR__ . "/db.php";
 
-if ($_SERVER["REQUEST_METHOD"] === "GET") {
-    if (!empty($_GET["approved"])) {
-        $rows = $pdo->query("SELECT * FROM warisan ORDER BY id DESC")->fetchAll();
-        echo json_encode(["ok" => true, "rows" => $rows]);
-        exit;
-    }
+$method = $_SERVER["REQUEST_METHOD"] ?? "GET";
 
-    $rows = $pdo->query(
-        "SELECT k.*, u.username AS pengirim
-         FROM kontribusi k
-         LEFT JOIN users u ON k.user_id = u.id
-         ORDER BY k.id DESC"
-    )->fetchAll();
+if ($method === "GET") {
+  try {
+    $stmt = $pdo->query("SELECT * FROM kontribusi ORDER BY id DESC, created_at DESC");
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     echo json_encode(["ok" => true, "rows" => $rows]);
-    exit;
+  } catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(["ok" => false, "message" => "Gagal memuat data kontribusi."]);
+  }
+  exit;
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $userId = !empty($_POST["user_id"]) ? (int)$_POST["user_id"] : null;
-    $nama = trim($_POST["nama_warisan"] ?? "");
-    $kategori = trim($_POST["kategori"] ?? "");
-    $daerah = trim($_POST["daerah"] ?? "");
-    $statusPelestarian = trim($_POST["status_pelestarian"] ?? "Belum diketahui");
-    $deskripsi = trim($_POST["deskripsi"] ?? "");
-    $referensi = trim($_POST["referensi"] ?? "");
+if ($method === "POST") {
+  $body = $_POST;
+  if (empty($body)) {
+    $json = json_decode(file_get_contents("php://input"), true);
+    if (is_array($json)) $body = $json;
+  }
 
-    if (!$nama || !$kategori || !$daerah || !$deskripsi) {
-        http_response_code(400);
-        echo json_encode(["ok" => false, "message" => "Nama warisan, kategori, daerah asal, dan deskripsi wajib diisi."]);
-        exit;
+  $userId = isset($body["user_id"]) && $body["user_id"] !== "" ? (int)$body["user_id"] : null;
+  $nama = trim((string)($body["nama"] ?? ""));
+  $kategori = trim((string)($body["kategori"] ?? ""));
+  $daerah = trim((string)($body["daerah"] ?? ""));
+  $statusPelestarian = trim((string)($body["status_pelestarian"] ?? "Aktif"));
+  $deskripsi = trim((string)($body["deskripsi"] ?? ""));
+  $referensi = trim((string)($body["referensi"] ?? ""));
+
+  if ($nama === "" || $kategori === "" || $daerah === "") {
+    http_response_code(400);
+    echo json_encode(["ok" => false, "message" => "Nama budaya, kategori, dan daerah wajib diisi."]);
+    exit;
+  }
+
+  $fotoPath = trim((string)($body["foto"] ?? ""));
+  if (isset($_FILES["foto"]) && $_FILES["foto"]["error"] === UPLOAD_ERR_OK) {
+    $allowed = ["jpg", "jpeg", "png", "webp", "gif"];
+    $ext = strtolower(pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION));
+    if (!in_array($ext, $allowed, true)) {
+      http_response_code(400);
+      echo json_encode(["ok" => false, "message" => "Format foto harus JPG, PNG, WEBP, atau GIF."]);
+      exit;
     }
 
-    $fotoPath = null;
-    if (!empty($_FILES["foto"]["tmp_name"]) && $_FILES["foto"]["error"] === UPLOAD_ERR_OK) {
-        $ext = strtolower(pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION));
-        if (in_array($ext, ["jpg", "jpeg", "png", "webp"], true)) {
-            $dir = dirname(__DIR__) . "/images/koleksi";
-            if (!is_dir($dir)) mkdir($dir, 0777, true);
-            $filename = time() . "_" . preg_replace("/[^a-zA-Z0-9._-]/", "_", $_FILES["foto"]["name"]);
-            if (move_uploaded_file($_FILES["foto"]["tmp_name"], "$dir/$filename")) {
-                $fotoPath = "images/koleksi/$filename";
-            }
-        }
+    $uploadDir = dirname(__DIR__) . "/images/koleksi";
+    if (!is_dir($uploadDir)) {
+      mkdir($uploadDir, 0775, true);
     }
 
+    $fileName = "kontribusi_" . time() . "_" . bin2hex(random_bytes(4)) . "." . $ext;
+    $targetFile = $uploadDir . "/" . $fileName;
+    if (move_uploaded_file($_FILES["foto"]["tmp_name"], $targetFile)) {
+      $fotoPath = "images/koleksi/" . $fileName;
+    }
+  }
+
+  try {
     $stmt = $pdo->prepare(
-        "INSERT INTO kontribusi (user_id, nama_warisan, kategori, daerah, status_pelestarian, deskripsi, referensi, foto)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO kontribusi (user_id, nama, kategori, daerah, status_pelestarian, deskripsi, referensi, foto, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu')"
     );
     $stmt->execute([$userId, $nama, $kategori, $daerah, $statusPelestarian, $deskripsi, $referensi, $fotoPath]);
 
-    echo json_encode(["ok" => true, "message" => "Kontribusi dan foto berhasil disimpan, menunggu verifikasi admin."]);
-    exit;
+    echo json_encode([
+      "ok" => true,
+      "message" => "Kontribusi dan foto berhasil disimpan, menunggu verifikasi admin."
+    ]);
+  } catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(["ok" => false, "message" => "Gagal menyimpan kontribusi."]);
+  }
+  exit;
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "PUT") {
-    $data = json_decode(file_get_contents("php://input"), true);
-    $id = (int)($data["id"] ?? 0);
-    $status = $data["status"] ?? "";
+if ($method === "PUT") {
+  $data = json_decode(file_get_contents("php://input"), true);
+  if (!is_array($data)) $data = [];
 
-    if (!$id || !in_array($status, ["Disetujui", "Ditolak"], true)) {
-        http_response_code(400);
-        echo json_encode(["ok" => false, "message" => "Data verifikasi tidak valid."]);
-        exit;
-    }
+  $hasValidId = isset($data["id"]) && $data["id"] !== "" && is_numeric($data["id"]) && (int)$data["id"] >= 0;
+  $id = $hasValidId ? (int)$data["id"] : -1;
+  $status = ucfirst(strtolower(trim((string)($data["status"] ?? ""))));
 
-    $stmt = $pdo->prepare("UPDATE kontribusi SET status_verifikasi = ? WHERE id = ?");
+  if ($id < 0 || !in_array($status, ["Disetujui", "Ditolak", "Menunggu"], true)) {
+    http_response_code(400);
+    echo json_encode(["ok" => false, "message" => "Data verifikasi tidak valid."]);
+    exit;
+  }
+
+  try {
+    $sql = $id === 0
+      ? "UPDATE kontribusi SET status = ? WHERE id = ? LIMIT 1"
+      : "UPDATE kontribusi SET status = ? WHERE id = ?";
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([$status, $id]);
 
-    if ($status === "Disetujui") {
-        $row = $pdo->prepare("SELECT * FROM kontribusi WHERE id = ?");
-        $row->execute([$id]);
-        $k = $row->fetch();
-
-        if ($k) {
-            $cek = $pdo->prepare("SELECT id FROM warisan WHERE nama = ? AND daerah = ?");
-            $cek->execute([$k["nama_warisan"], $k["daerah"]]);
-            if (!$cek->fetch()) {
-                $statusWarisan = $k["status_pelestarian"] === "Terancam" ? "Terancam" : "Lestari";
-                $ins = $pdo->prepare(
-                    "INSERT INTO warisan (nama, daerah, kategori, status, deskripsi, foto) VALUES (?, ?, ?, ?, ?, ?)"
-                );
-                $ins->execute([
-                    $k["nama_warisan"],
-                    $k["daerah"],
-                    $k["kategori"],
-                    $statusWarisan,
-                    $k["deskripsi"],
-                    $k["foto"] ?? null,
-                ]);
-            }
-        }
-    }
-
-    echo json_encode(["ok" => true, "message" => "Status kontribusi diperbarui menjadi $status."]);
-    exit;
+    echo json_encode(["ok" => true, "message" => "Status kontribusi berhasil diperbarui menjadi {$status}."]);
+  } catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(["ok" => false, "message" => "Gagal memperbarui status kontribusi."]);
+  }
+  exit;
 }
+
+if ($method === "DELETE") {
+  $data = json_decode(file_get_contents("php://input"), true);
+  $rawId = $data["id"] ?? ($_GET["id"] ?? null);
+
+  if ($rawId === null || $rawId === "" || !is_numeric($rawId) || (int)$rawId < 0) {
+    http_response_code(400);
+    echo json_encode(["ok" => false, "message" => "ID kontribusi tidak valid."]);
+    exit;
+  }
+
+  $id = (int)$rawId;
+  try {
+    $sql = $id === 0
+      ? "DELETE FROM kontribusi WHERE id = ? LIMIT 1"
+      : "DELETE FROM kontribusi WHERE id = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$id]);
+
+    echo json_encode(["ok" => true, "message" => "Kontribusi berhasil dihapus."]);
+  } catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(["ok" => false, "message" => "Gagal menghapus kontribusi."]);
+  }
+  exit;
+}
+
+http_response_code(405);
+echo json_encode(["ok" => false, "message" => "Metode HTTP tidak diizinkan."]);
