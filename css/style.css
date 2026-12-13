@@ -4814,3 +4814,4 @@ tbody tr:hover td {
 .btn-danger:hover {
   background: #b02e2e;
 }
+#detailVisual[style*="url("] svg { opacity: 0; }

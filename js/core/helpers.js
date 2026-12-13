@@ -3,8 +3,8 @@
 // Dimuat PERTAMA. Dipakai oleh semua file lain.
 // ==============================================================
 
-const $ = (s) => document.querySelector(s),
-    $$ = (s) => [...document.querySelectorAll(s)];
+const $ = (s, r = document) => r.querySelector(s),
+    $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const state = {
     name: sessionStorage.getItem("nl_name") || "",
     page: "dashboard",
@@ -35,7 +35,7 @@ function cultureCards(list = data) {
 
 // Foto kartu tema: coba .jpg, lalu .png, .jpeg, .webp. Kalau tidak ada satu pun, kartu memakai ikon.
 const FOTO_EXT = ["jpg", "png", "jpeg", "webp"];
-const adaEkstensi = (path) => /\.\w+$/.test(path);
+const adaEkstensi = (path) => /^data:image\//i.test(path) || /^https?:\/\//i.test(path) || /\.\w+$/.test(path);
 function fotoSrc(path) {
     return adaEkstensi(path) ? path : path + "." + FOTO_EXT[0];
 }
