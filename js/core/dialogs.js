@@ -1,6 +1,6 @@
 // ==============================================================
 // CORE: [POP-UP & DROPDOWN] dialog kelas belajar, profil sanggar,
-// detail budaya, detail acara, serta dropdown cari & notifikasi
+// detail budaya, detail acara, konfirmasi hapus, cari & notifikasi
 // ==============================================================
 
 let activeCourse = null,
@@ -175,11 +175,14 @@ $("#detailDialog").addEventListener("click", (e) => {
 });
 
 // ==============================================================
-// SISTEM NOTIFIKASI AKTIVITAS (TAMBAH, UBAH, HAPUS)
+// SISTEM NOTIFIKASI AKTIVITAS (LOKAL + LINTAS AKUN DATABASE)
 // ==============================================================
+function getNotifUid() {
+    return localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "guest";
+}
+
 function getNotifKey() {
-    const uid = localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "guest";
-    return `nl_notifs_${uid}`;
+    return `nl_notifs_${getNotifUid()}`;
 }
 
 function getBellNotifs() {
@@ -190,10 +193,10 @@ function getBellNotifs() {
     }
 }
 
-function updateNotifDot() {
+function updateNotifDot(forceShow = false) {
     const dot = $("#notifBtn .dot");
     if (!dot) return;
-    const hasUnread = getBellNotifs().some((n) => !n.read);
+    const hasUnread = forceShow || getBellNotifs().some((n) => !n.read);
     dot.style.display = hasUnread ? "block" : "none";
 }
 
@@ -222,7 +225,6 @@ function formatNotifTime(ts) {
     return new Date(ts).toLocaleDateString("id-ID");
 }
 
-// Otomatis catat setiap POST / PUT / DELETE ke api/*.php yang berhasil
 (function hookApiNotifications() {
     if (window.__svNotifFetchHooked) return;
     window.__svNotifFetchHooked = true;
@@ -267,7 +269,7 @@ function formatNotifTime(ts) {
     };
 })();
 
-document.addEventListener("DOMContentLoaded", updateNotifDot);
+document.addEventListener("DOMContentLoaded", () => updateNotifDot());
 
 // ==============================================================
 // DROPDOWN CARI & NOTIFIKASI DI TOPBAR
@@ -406,7 +408,6 @@ async function ensureNotifPopover() {
         wrap.appendChild(pop);
     }
 
-    // Tandai semua aktivitas sudah dibaca saat lonceng dibuka
     const activityList = getBellNotifs().map((n) => ({ ...n, read: true }));
     localStorage.setItem(getNotifKey(), JSON.stringify(activityList));
     updateNotifDot();
@@ -422,33 +423,94 @@ async function ensureNotifPopover() {
     }));
 
     const role = localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user";
-    if (role === "admin" || role === "pemilik") {
-        try {
-            const toRows = (raw) => (Array.isArray(raw) ? raw : raw?.rows || []);
-            const isPend = (s) => (s || "").toLowerCase().includes("menunggu");
-            const [r1, r2, r3] = await Promise.all([
-                fetch("api/contribute.php").then((r) => r.json()).catch(() => []),
-                fetch("api/agenda.php").then((r) => r.json()).catch(() => []),
-                fetch("api/sanggar.php").then((r) => r.json()).catch(() => []),
-            ]);
-            const pendingCount =
-                toRows(r1).filter((x) => isPend(x.status_verifikasi)).length +
-                toRows(r2).filter((x) => isPend(x.status_verifikasi)).length +
-                toRows(r3).filter((x) => isPend(x.status_verifikasi)).length;
+    const uid = getNotifUid();
 
-            if (pendingCount > 0) {
+    try {
+        const toRows = (raw) => (Array.isArray(raw) ? raw : raw?.rows || []);
+        const isPend = (s) => !s || s.toLowerCase().includes("menunggu");
+
+        const [r1, r2, r3] = await Promise.all([
+            fetch("api/contribute.php").then((r) => r.json()).catch(() => []),
+            fetch("api/agenda.php").then((r) => r.json()).catch(() => []),
+            fetch("api/sanggar.php").then((r) => r.json()).catch(() => []),
+        ]);
+
+        const cRows = toRows(r1);
+        const aRows = toRows(r2);
+        const sRows = toRows(r3);
+
+        if (role === "admin" || role === "pemilik") {
+            const pendC = cRows.filter((x) => isPend(x.status_verifikasi));
+            const pendA = aRows.filter((x) => isPend(x.status_verifikasi));
+            const pendS = sRows.filter((x) => isPend(x.status_verifikasi));
+            const totalPending = pendC.length + pendA.length + pendS.length;
+
+            if (totalPending > 0) {
                 items.unshift({
                     icon: "shield-check",
-                    title: `${pendingCount} kiriman menunggu verifikasi`,
-                    sub: "Buka Panel Admin untuk meninjau kiriman pengguna.",
+                    title: `${totalPending} kiriman menunggu verifikasi`,
+                    sub: "Klik untuk meninjau di halaman Verifikasi Admin.",
                     action: () => {
                         state.page = "admin";
                         render();
                     },
                 });
             }
-        } catch (err) {}
-    }
+
+            pendC.slice(0, 2).forEach((x) =>
+                items.push({
+                    icon: "send",
+                    title: `Kontribusi Baru: ${x.nama_warisan || "-"}`,
+                    sub: `${x.daerah || "-"} · Menunggu persetujuan`,
+                    action: () => {
+                        state.page = "admin";
+                        render();
+                    },
+                }),
+            );
+            pendA.slice(0, 2).forEach((x) =>
+                items.push({
+                    icon: "calendar-plus",
+                    title: `Agenda Baru: ${x.nama_acara || "-"}`,
+                    sub: `${x.tanggal || "-"} · Menunggu persetujuan`,
+                    action: () => {
+                        state.page = "admin";
+                        render();
+                    },
+                }),
+            );
+            pendS.slice(0, 2).forEach((x) =>
+                items.push({
+                    icon: "users",
+                    title: `Sanggar Baru: ${x.nama_sanggar || "-"}`,
+                    sub: `${x.lokasi || "-"} · Menunggu persetujuan`,
+                    action: () => {
+                        state.page = "admin";
+                        render();
+                    },
+                }),
+            );
+        } else if (uid !== "guest") {
+            const mine = [
+                ...cRows.filter((x) => String(x.user_id) === String(uid)).map((x) => ({ nama: x.nama_warisan, jenis: "Kontribusi", st: x.status_verifikasi || "Menunggu" })),
+                ...aRows.filter((x) => String(x.user_id) === String(uid)).map((x) => ({ nama: x.nama_acara, jenis: "Agenda", st: x.status_verifikasi || "Menunggu" })),
+                ...sRows.filter((x) => String(x.user_id) === String(uid)).map((x) => ({ nama: x.nama_sanggar, jenis: "Sanggar", st: x.status_verifikasi || "Menunggu" })),
+            ];
+
+            mine.slice(0, 5).forEach((m) => {
+                const icon = m.st === "Disetujui" ? "check-circle-2" : m.st === "Ditolak" ? "x-circle" : "clock";
+                items.push({
+                    icon,
+                    title: `${m.jenis} ${m.st}: ${m.nama || "-"}`,
+                    sub: m.st === "Disetujui" ? "Sudah dipublikasikan di SvaraNusa." : m.st === "Ditolak" ? "Perlu perbaikan atau ditolak admin." : "Sedang menunggu peninjauan admin.",
+                    action: () => {
+                        state.page = "profile";
+                        render();
+                    },
+                });
+            });
+        }
+    } catch (err) {}
 
     if (events.length) {
         const nextEv = events[0];
@@ -531,6 +593,7 @@ document.addEventListener("click", (e) => {
         closeTopPopovers();
     }
 });
+
 window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     new Promise((resolve) => {
         let d = $("#confirmDialog");
