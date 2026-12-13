@@ -670,3 +670,174 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
     });
 })();
+// ==============================================================
+// FLOATING CHAT ADMIN (USER <-> ADMIN / PEMILIK)
+// ==============================================================
+(function initFloatingChat() {
+    const appEl = document.getElementById("app");
+    if (!appEl || document.getElementById("floatingChatBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "floatingChatBtn";
+    btn.type = "button";
+    btn.className = "fchat-btn";
+    btn.innerHTML = `<i data-lucide="message-circle"></i><span>Chat Admin</span>`;
+
+    const box = document.createElement("div");
+    box.id = "floatingChatBox";
+    box.className = "fchat-box hidden";
+    box.innerHTML = `
+        <div class="fchat-head">
+            <div class="fchat-head-left">
+                <button type="button" class="fchat-icon-btn hidden" id="fchatBackBtn" title="Kembali"><i data-lucide="arrow-left"></i></button>
+                <div>
+                    <strong id="fchatTitle">Chat Admin SvaraNusa</strong>
+                    <small id="fchatSub">Tanyakan seputar budaya &amp; kontribusi</small>
+                </div>
+            </div>
+            <button type="button" class="fchat-icon-btn" id="fchatCloseBtn" title="Tutup"><i data-lucide="x"></i></button>
+        </div>
+        <div class="fchat-body" id="fchatBody"></div>
+        <form class="fchat-foot" id="fchatForm">
+            <input id="fchatInput" placeholder="Tulis pesan..." autocomplete="off" required>
+            <button type="submit" aria-label="Kirim"><i data-lucide="send"></i></button>
+        </form>
+    `;
+
+    appEl.appendChild(btn);
+    appEl.appendChild(box);
+    if (typeof icons === "function") icons();
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const getAuth = () => ({
+        uid: localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "",
+        name: localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "Pengguna",
+        role: (localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user").toLowerCase(),
+    });
+
+    let activeThreadUid = null;
+    let activeThreadName = "";
+    let pollTimer = null;
+
+    async function loadChatView() {
+        const { uid, role } = getAuth();
+        const isAdmin = role === "admin" || role === "pemilik";
+        const bodyEl = $("#fchatBody");
+        const formEl = $("#fchatForm");
+        const backBtn = $("#fchatBackBtn");
+
+        if (isAdmin && !activeThreadUid) {
+            $("#fchatTitle").textContent = "Pesan Masuk Pengguna";
+            $("#fchatSub").textContent = "Pilih pengguna untuk membalas";
+            backBtn.classList.add("hidden");
+            formEl.classList.add("hidden");
+
+            const res = await fetch("api/chat.php?threads=1").then((r) => r.json()).catch(() => ({ rows: [] }));
+            const rows = res.rows || [];
+            bodyEl.innerHTML = rows.length
+                ? rows
+                      .map(
+                          (t) => `
+                        <button type="button" class="fchat-thread-btn" data-chat-uid="${t.user_id}" data-chat-name="${esc(t.username)}">
+                            <div>
+                                <strong>${esc(t.username)}</strong>
+                                <small>${esc(t.last_message)}</small>
+                            </div>
+                            <i data-lucide="chevron-right"></i>
+                        </button>`,
+                      )
+                      .join("")
+                : `<p class="muted" style="text-align:center;margin:auto">Belum ada pesan masuk dari pengguna.</p>`;
+
+            $$("[data-chat-uid]", bodyEl).forEach((b) => {
+                b.onclick = () => {
+                    activeThreadUid = b.dataset.chatUid;
+                    activeThreadName = b.dataset.chatName;
+                    loadChatView();
+                };
+            });
+            if (typeof icons === "function") icons();
+            return;
+        }
+
+        const targetUid = isAdmin ? activeThreadUid : uid;
+        if (isAdmin) {
+            $("#fchatTitle").textContent = activeThreadName || `User #${targetUid}`;
+            $("#fchatSub").textContent = "Balas sebagai Admin / Pemilik";
+            backBtn.classList.remove("hidden");
+        } else {
+            $("#fchatTitle").textContent = "Chat Admin SvaraNusa";
+            $("#fchatSub").textContent = "Tanyakan seputar budaya & kontribusi";
+            backBtn.classList.add("hidden");
+        }
+        formEl.classList.remove("hidden");
+
+        const res = await fetch(`api/chat.php?user_id=${encodeURIComponent(targetUid)}`).then((r) => r.json()).catch(() => ({ rows: [] }));
+        const msgs = res.rows || [];
+        bodyEl.innerHTML = msgs.length
+            ? msgs
+                  .map((m) => {
+                      const isMine = isAdmin ? m.sender_role !== "user" : m.sender_role === "user";
+                      return `
+                        <div class="fchat-msg ${isMine ? "mine" : "theirs"}">
+                            ${esc(m.message)}
+                            <small>${esc(m.sender_name)} · ${new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</small>
+                        </div>`;
+                  })
+                  .join("")
+            : `<p class="muted" style="text-align:center;margin:auto">Belum ada percakapan. Mulai kirim pesan di bawah.</p>`;
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+    }
+
+    btn.onclick = () => {
+        const opening = box.classList.contains("hidden");
+        box.classList.toggle("hidden", !opening);
+        if (opening) {
+            loadChatView();
+            pollTimer = setInterval(loadChatView, 5000);
+        } else if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    };
+
+    $("#fchatCloseBtn").onclick = () => {
+        box.classList.add("hidden");
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    };
+
+    $("#fchatBackBtn").onclick = () => {
+        activeThreadUid = null;
+        activeThreadName = "";
+        loadChatView();
+    };
+
+    $("#fchatForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const input = $("#fchatInput");
+        const message = input.value.trim();
+        if (!message) return;
+
+        const { uid, name, role } = getAuth();
+        const isAdmin = role === "admin" || role === "pemilik";
+        const targetUid = isAdmin ? activeThreadUid : uid;
+        if (!targetUid) return;
+
+        input.value = "";
+        await fetch("api/chat.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                user_id: targetUid,
+                sender_id: uid,
+                sender_name: name,
+                sender_role: role,
+                message,
+            }),
+        });
+        loadChatView();
+    };
+})();
