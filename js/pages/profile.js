@@ -3,6 +3,24 @@
 // Dropdown Akun: Profil
 // ==============================================================
 
+function syncNavbarAvatar() {
+    const userId = localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "";
+    const name = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "U";
+    const avatar = localStorage.getItem(userId ? `nl_avatar_${userId}` : "nl_avatar") || "";
+    const initial = (name.trim()[0] || "U").toUpperCase();
+
+    ["topAvatar", "miniAvatar"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = avatar ? `<img src="${avatar}" alt="Avatar">` : initial;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", syncNavbarAvatar);
+document.addEventListener("click", (e) => {
+    if (e.target.closest('[data-dd="akun"]')) syncNavbarAvatar();
+});
+
 Pages.profile = {
     title: "Profil Pengguna",
 
@@ -184,6 +202,7 @@ Pages.profile = {
     mount() {
         const userId = this.getStore("nl_user_id");
         const avatarKey = userId ? `nl_avatar_${userId}` : "nl_avatar";
+        syncNavbarAvatar();
 
         // Upload Foto Profil (resize 240x240)
         const pickBtn = $("#btnPickAvatar");
@@ -210,7 +229,7 @@ Pages.profile = {
 
                         const preview = $("#profileAvatarPreview");
                         if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="Foto Profil">`;
-                        if (typeof applyTopAvatar === "function") applyTopAvatar();
+                        syncNavbarAvatar();
                         toast("Foto profil berhasil diperbarui.");
                     };
                     img.src = ev.target.result;
@@ -276,7 +295,7 @@ Pages.profile = {
                 if ($("#metaPhone")) $("#metaPhone").textContent = phone || "Nomor telepon belum diisi";
                 if ($("#metaRegion")) $("#metaRegion").textContent = region || "Asal daerah belum diisi";
                 if ($("#metaInterest")) $("#metaInterest").textContent = interest || "Minat budaya belum dipilih";
-                if (typeof applyTopAvatar === "function") applyTopAvatar();
+                syncNavbarAvatar();
                 toast("Profil berhasil disimpan.");
             };
         }
