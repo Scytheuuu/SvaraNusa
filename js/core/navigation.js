@@ -88,14 +88,21 @@ window.addEventListener(
             justify-content: space-between !important;
             align-items: center !important;
           }
-          .svara-desktop-chat-fab {
+          #floatingChatBtn {
+            display: none !important;
+          }
+          #floatingChatBox:not(.hidden) {
+            display: flex !important;
             position: fixed !important;
-            left: -9999px !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-            width: 1px !important;
-            height: 1px !important;
-            overflow: hidden !important;
+            bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+            right: 10px !important;
+            left: 10px !important;
+            width: auto !important;
+            max-width: 380px !important;
+            margin-left: auto !important;
+            max-height: 68vh !important;
+            max-height: 68dvh !important;
+            z-index: 10000 !important;
           }
           .mobile-drawer-chat {
             -webkit-appearance: none !important;
@@ -117,17 +124,25 @@ window.addEventListener(
             cursor: pointer !important;
             text-align: left !important;
           }
-          [class*="fchat"]:not(.svara-desktop-chat-fab) {
-            z-index: 10000 !important;
-          }
-          .fchat-window,
-          .fchat-panel,
-          .fchat-box,
-          [id*="fchat"]:not(button) {
-            bottom: 84px !important;
-            max-height: 68vh !important;
-            max-height: 68dvh !important;
-            z-index: 10000 !important;
+          .mobile-bottom-nav {
+            display: grid !important;
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            align-items: center !important;
+            position: fixed !important;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: calc(100% - 16px) !important;
+            max-width: 520px !important;
+            padding: 6px !important;
+            background: rgba(28, 20, 16, 0.94) !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+            z-index: 990 !important;
+            gap: 2px !important;
           }
           .mobile-bottom-item {
             -webkit-appearance: none !important;
@@ -163,13 +178,6 @@ window.addEventListener(
             color: #f3934a !important;
             font-weight: 600 !important;
           }
-          .fchat-window,
-          .fchat-panel,
-          .fchat-box {
-            bottom: 84px !important;
-            max-height: 68vh !important;
-            max-height: 68dvh !important;
-          }
         }
         @media (max-width: 480px) {
           .topbar,
@@ -188,7 +196,7 @@ window.addEventListener(
       document.head.appendChild(style);
     }
 
-    // 1. Bottom Tab Bar (Beranda, Jelajah, Peta, Agenda, Sanggar)
+    // 1. Bottom Tab Bar
     const desktopNav = topbar.querySelector("nav");
     if (!document.querySelector(".mobile-bottom-nav")) {
       const tabs = [
@@ -267,29 +275,7 @@ window.addEventListener(
       }
     }
 
-    // 2. Masukkan Chat Admin ke dalam menu hamburger (khusus mobile)
-    const getDesktopChatFab = () => {
-      const candidates = document.querySelectorAll(
-        "button, .fchat-fab, .fchat-launcher, .fchat-toggle"
-      );
-      return Array.from(candidates).find((el) => {
-        if (topbar.contains(el)) return false;
-        const txt = (el.textContent || "").toLowerCase();
-        return (
-          txt.includes("chat admin") ||
-          el.classList.contains("fchat-fab") ||
-          el.classList.contains("fchat-launcher") ||
-          el.classList.contains("fchat-toggle")
-        );
-      });
-    };
-
-    const tagDesktopFab = () => {
-      const fab = getDesktopChatFab();
-      if (fab) fab.classList.add("svara-desktop-chat-fab");
-      return fab;
-    };
-
+    // 2. Chat Admin di menu hamburger (khusus mobile)
     if (desktopNav && !desktopNav.querySelector(".mobile-drawer-chat")) {
       const drawerChat = document.createElement("button");
       drawerChat.type = "button";
@@ -301,16 +287,15 @@ window.addEventListener(
         if (menuBtn && getComputedStyle(desktopNav).display !== "none") {
           menuBtn.click();
         }
-        const fab = tagDesktopFab();
-        if (fab) fab.click();
+        if (typeof window.openFloatingChat === "function") {
+          window.openFloatingChat();
+        } else {
+          document.getElementById("floatingChatBtn")?.click();
+        }
       });
 
       desktopNav.appendChild(drawerChat);
     }
-
-    tagDesktopFab();
-    setTimeout(tagDesktopFab, 600);
-    setTimeout(tagDesktopFab, 1500);
   }
 
   if (document.readyState === "loading") {

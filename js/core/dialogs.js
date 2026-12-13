@@ -823,6 +823,14 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         }
     };
 
+    window.openFloatingChat = () => {
+        if (box.classList.contains("hidden")) {
+            box.classList.remove("hidden");
+            loadChatView();
+            if (!pollTimer) pollTimer = setInterval(loadChatView, 5000);
+        }
+    };
+
     $("#fchatCloseBtn").onclick = () => {
         box.classList.add("hidden");
         if (pollTimer) {
