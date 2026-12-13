@@ -219,10 +219,25 @@ Pages.profile = {
             };
         }
 
-        // Simpan Form Profil
+        // Sinkron nomor telepon dari database jika belum ada di browser
+        if (userId && !this.getStore("nl_phone")) {
+            fetch("api/users.php")
+                .then((r) => r.json())
+                .then((raw) => {
+                    const me = this.toRows(raw).find((u) => String(u.id) === String(userId));
+                    if (me && me.no_telp) {
+                        this.setStore("nl_phone", me.no_telp);
+                        if ($("#pPhone")) $("#pPhone").value = me.no_telp;
+                        if ($("#metaPhone")) $("#metaPhone").textContent = me.no_telp;
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // Simpan Form Profil ke Database & Browser
         const form = $("#profileForm");
         if (form) {
-            form.onsubmit = (e) => {
+            form.onsubmit = async (e) => {
                 e.preventDefault();
                 const name = $("#pName").value.trim();
                 const email = $("#pEmail").value.trim();
@@ -230,6 +245,24 @@ Pages.profile = {
                 const region = $("#pRegion").value.trim();
                 const interest = $("#pInterest").value;
                 const bio = $("#pBio").value.trim() || "Penjaga & penggerak budaya Nusantara di SvaraNusa";
+
+                if (userId) {
+                    try {
+                        const res = await fetch("api/users.php", {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: userId, username: name, email, no_telp: phone }),
+                        });
+                        const out = await res.json();
+                        if (!res.ok || out.ok === false) {
+                            toast(out.message || "Gagal menyimpan ke database.");
+                            return;
+                        }
+                    } catch {
+                        toast("Gagal terhubung ke server.");
+                        return;
+                    }
+                }
 
                 this.setStore("nl_name", name);
                 this.setStore("nl_email", email);
@@ -244,7 +277,7 @@ Pages.profile = {
                 if ($("#metaRegion")) $("#metaRegion").textContent = region || "Asal daerah belum diisi";
                 if ($("#metaInterest")) $("#metaInterest").textContent = interest || "Minat budaya belum dipilih";
                 if (typeof applyTopAvatar === "function") applyTopAvatar();
-                toast("Profil berhasil diperbarui.");
+                toast("Profil berhasil disimpan.");
             };
         }
 

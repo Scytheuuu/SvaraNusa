@@ -27,6 +27,7 @@ echo json_encode([
         "id" => $user["id"],
         "username" => $user["username"],
         "email" => $user["email"],
+        "no_telp" => $user["no_telp"] ?? "",
         "role" => $user["role"],
     ],
 ]);
