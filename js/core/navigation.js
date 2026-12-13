@@ -91,24 +91,25 @@ window.addEventListener(
           #floatingChatBtn {
             display: none !important;
           }
-          #floatingChatBox:not(.hidden) {
+         #floatingChatBox:not(.hidden) {
             display: flex !important;
             flex-direction: column !important;
             position: fixed !important;
-            bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
-            right: 10px !important;
-            left: 10px !important;
-            width: auto !important;
-            max-width: 380px !important;
-            height: 460px !important;
-            max-height: 68vh !important;
-            max-height: 68dvh !important;
-            margin-left: auto !important;
+            top: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            margin: 0 !important;
             background: #fbf6f0 !important;
             color: #2b1d14 !important;
-            border-radius: 18px !important;
-            border: 1px solid rgba(120, 75, 40, 0.18) !important;
-            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42) !important;
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
             overflow: hidden !important;
             z-index: 10000 !important;
           }
@@ -117,7 +118,7 @@ window.addEventListener(
             align-items: center !important;
             justify-content: space-between !important;
             gap: 10px !important;
-            padding: 12px 14px !important;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px !important;
             background: #2b1d14 !important;
             color: #fff !important;
             flex-shrink: 0 !important;
@@ -138,7 +139,7 @@ window.addEventListener(
             font-size: 11.5px !important;
             color: rgba(255, 255, 255, 0.72) !important;
           }
-          #floatingChatBox .fchat-icon-btn {
+          #floatingChatBox .fchat-icon-btn:not(.hidden) {
             -webkit-appearance: none !important;
             appearance: none !important;
             width: 32px !important;
@@ -156,7 +157,7 @@ window.addEventListener(
           #floatingChatBox .fchat-body {
             flex: 1 1 auto !important;
             overflow-y: auto !important;
-            padding: 12px !important;
+            padding: 14px !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 10px !important;
@@ -170,7 +171,7 @@ window.addEventListener(
             align-items: center !important;
             justify-content: space-between !important;
             gap: 10px !important;
-            padding: 10px 12px !important;
+            padding: 12px !important;
             border-radius: 12px !important;
             border: 1px solid rgba(120, 75, 40, 0.14) !important;
             background: #fff !important;
@@ -191,7 +192,7 @@ window.addEventListener(
             overflow: hidden !important;
             text-overflow: ellipsis !important;
           }
-          #floatingChatBox .fchat-avatar {
+          #floatingChatBox .fchat-avatar:not(.hidden) {
             width: 28px !important;
             height: 28px !important;
             border-radius: 50% !important;
@@ -205,7 +206,7 @@ window.addEventListener(
             overflow: hidden !important;
             flex-shrink: 0 !important;
           }
-          #floatingChatBox .fchat-avatar.lg {
+          #floatingChatBox .fchat-avatar.lg:not(.hidden) {
             width: 36px !important;
             height: 36px !important;
             font-size: 14px !important;
@@ -224,10 +225,10 @@ window.addEventListener(
             justify-content: flex-end !important;
           }
           #floatingChatBox .fchat-msg {
-            max-width: 75% !important;
+            max-width: 78% !important;
             padding: 9px 12px !important;
             border-radius: 14px !important;
-            font-size: 13.5px !important;
+            font-size: 14px !important;
             line-height: 1.4 !important;
             word-break: break-word !important;
           }
@@ -255,11 +256,11 @@ window.addEventListener(
             padding: 4px !important;
             cursor: pointer !important;
           }
-          #floatingChatBox .fchat-foot {
+          #floatingChatBox .fchat-foot:not(.hidden) {
             display: flex !important;
             align-items: center !important;
             gap: 8px !important;
-            padding: 10px 12px !important;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
             background: #fff !important;
             border-top: 1px solid rgba(120, 75, 40, 0.12) !important;
             flex-shrink: 0 !important;
@@ -268,7 +269,7 @@ window.addEventListener(
             flex: 1 1 auto !important;
             min-width: 0 !important;
             width: 1% !important;
-            padding: 9px 12px !important;
+            padding: 10px 14px !important;
             border-radius: 999px !important;
             border: 1px solid rgba(120, 75, 40, 0.22) !important;
             background: #fff !important;
@@ -278,8 +279,8 @@ window.addEventListener(
           #floatingChatBox .fchat-foot button {
             -webkit-appearance: none !important;
             appearance: none !important;
-            width: 38px !important;
-            height: 38px !important;
+            width: 40px !important;
+            height: 40px !important;
             border-radius: 50% !important;
             border: none !important;
             background: #e07a2f !important;
