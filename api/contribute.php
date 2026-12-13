@@ -39,23 +39,29 @@ if ($method === "POST") {
 
   $fotoPath = trim((string)($body["foto"] ?? ""));
   if (isset($_FILES["foto"]) && $_FILES["foto"]["error"] === UPLOAD_ERR_OK) {
-    $allowed = ["jpg", "jpeg", "png", "webp", "gif"];
+    $mimeMap = [
+      "jpg"  => "image/jpeg",
+      "jpeg" => "image/jpeg",
+      "png"  => "image/png",
+      "webp" => "image/webp",
+      "gif"  => "image/gif",
+    ];
     $ext = strtolower(pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION));
-    if (!in_array($ext, $allowed, true)) {
+    if (!isset($mimeMap[$ext])) {
       http_response_code(400);
       echo json_encode(["ok" => false, "message" => "Format foto harus JPG, PNG, WEBP, atau GIF."]);
       exit;
     }
 
-    $uploadDir = dirname(__DIR__) . "/images/koleksi";
-    if (!is_dir($uploadDir)) {
-      mkdir($uploadDir, 0775, true);
+    if ($_FILES["foto"]["size"] > 3 * 1024 * 1024) {
+      http_response_code(400);
+      echo json_encode(["ok" => false, "message" => "Ukuran foto maksimal 3 MB."]);
+      exit;
     }
 
-    $fileName = "kontribusi_" . time() . "_" . bin2hex(random_bytes(4)) . "." . $ext;
-    $targetFile = $uploadDir . "/" . $fileName;
-    if (move_uploaded_file($_FILES["foto"]["tmp_name"], $targetFile)) {
-      $fotoPath = "images/koleksi/" . $fileName;
+    $rawImg = file_get_contents($_FILES["foto"]["tmp_name"]);
+    if ($rawImg !== false) {
+      $fotoPath = "data:" . $mimeMap[$ext] . ";base64," . base64_encode($rawImg);
     }
   }
 
