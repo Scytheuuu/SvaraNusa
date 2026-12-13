@@ -5482,3 +5482,32 @@ input:-webkit-autofill:focus {
     min-width: 0 !important;
   }
 }
+@media (max-width: 900px) {
+  .main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* Navbar tetap 1 baris rapi tanpa memaksa menu hamburger terbuka */
+  .topbar,
+  .topbar.scrolled {
+    width: calc(100% - 16px) !important;
+    max-width: 100% !important;
+    padding: 8px 12px !important;
+    border-radius: 18px !important;
+    gap: 8px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  /* Profil 1 kolom */
+  .profile-shell {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .profile-shell > *:first-child {
+    position: static !important;
+    top: auto !important;
+  }
+}
