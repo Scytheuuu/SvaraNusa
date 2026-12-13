@@ -91,7 +91,7 @@ window.addEventListener(
           #floatingChatBtn {
             display: none !important;
           }
-         #floatingChatBox:not(.hidden) {
+          #floatingChatBox:not(.hidden) {
             display: flex !important;
             flex-direction: column !important;
             position: fixed !important;
@@ -105,6 +105,7 @@ window.addEventListener(
             height: 100dvh !important;
             max-height: 100dvh !important;
             margin: 0 !important;
+            padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
             background: #fbf6f0 !important;
             color: #2b1d14 !important;
             border-radius: 0 !important;
@@ -260,7 +261,7 @@ window.addEventListener(
             display: flex !important;
             align-items: center !important;
             gap: 8px !important;
-            padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+            padding: 10px 12px !important;
             background: #fff !important;
             border-top: 1px solid rgba(120, 75, 40, 0.12) !important;
             flex-shrink: 0 !important;
@@ -328,7 +329,7 @@ window.addEventListener(
             border: 1px solid rgba(255, 255, 255, 0.12) !important;
             border-radius: 20px !important;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
-            z-index: 990 !important;
+            z-index: 10001 !important;
             gap: 2px !important;
           }
           .mobile-bottom-item {
@@ -426,7 +427,13 @@ window.addEventListener(
       };
 
       const syncActiveTab = () => {
+        const chatBox = document.getElementById("floatingChatBox");
+        const isChatOpen = chatBox && !chatBox.classList.contains("hidden");
         bar.querySelectorAll(".mobile-bottom-item").forEach((btn) => {
+          if (isChatOpen) {
+            btn.classList.remove("active");
+            return;
+          }
           const target = findNavTarget(btn.dataset.match);
           const isActive =
             target &&
@@ -443,6 +450,12 @@ window.addEventListener(
         btn.dataset.match = tab.match;
         btn.innerHTML = `${tab.icon}<span>${tab.label}</span>`;
         btn.addEventListener("click", () => {
+          const chatBox = document.getElementById("floatingChatBox");
+          if (chatBox && !chatBox.classList.contains("hidden")) {
+            const closeBtn = document.getElementById("fchatCloseBtn");
+            if (closeBtn) closeBtn.click();
+            else chatBox.classList.add("hidden");
+          }
           const target = findNavTarget(tab.match);
           if (target) target.click();
           setTimeout(syncActiveTab, 50);
@@ -459,6 +472,21 @@ window.addEventListener(
           attributes: true,
           attributeFilter: ["class", "aria-current"],
         });
+      }
+
+      const watchChatBox = () => {
+        const chatBox = document.getElementById("floatingChatBox");
+        if (!chatBox) return false;
+        new MutationObserver(syncActiveTab).observe(chatBox, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+        syncActiveTab();
+        return true;
+      };
+      if (!watchChatBox()) {
+        setTimeout(watchChatBox, 500);
+        setTimeout(watchChatBox, 1500);
       }
     }
 
