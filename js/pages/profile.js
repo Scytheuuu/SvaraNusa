@@ -1,170 +1,179 @@
 // ==============================================================
-// HALAMAN [PROFIL] (state.page = "profile")
-// Dropdown Akun: Profil Pengguna
-// Isi: kartu hero + upload avatar, ringkasan aktivitas, form edit profil,
-//      riwayat kiriman dari database MySQL, dan warisan tersimpan
+// HALAMAN [PROFIL PENGGUNA] (state.page = "profile")
+// Dropdown Akun: Profil
 // ==============================================================
 
 Pages.profile = {
     title: "Profil Pengguna",
 
-    getStorageKey() {
-        const uid = localStorage.getItem("nl_user_id") || state.name || "guest";
-        return "nl_profile_" + uid;
+    getStore(key, fallback = "") {
+        return localStorage.getItem(key) ?? sessionStorage.getItem(key) ?? fallback;
     },
 
-    getProfileData() {
-        const saved = JSON.parse(localStorage.getItem(this.getStorageKey()) || "{}");
-        return {
-            name: saved.name || state.name || "Pengguna",
-            email: saved.email || localStorage.getItem("nl_email") || "",
-            phone: saved.phone || localStorage.getItem("nl_phone") || "",
-            region: saved.region || "",
-            interest: saved.interest || "",
-            bio: saved.bio || "",
-            avatar: saved.avatar || "",
-        };
+    setStore(key, val) {
+        localStorage.setItem(key, val);
+        sessionStorage.setItem(key, val);
+    },
+
+    toRows(raw) {
+        if (Array.isArray(raw)) return raw;
+        if (raw && Array.isArray(raw.rows)) return raw.rows;
+        if (raw && Array.isArray(raw.data)) return raw.data;
+        return [];
+    },
+
+    roleLabel(role) {
+        const r = (role || "user").toLowerCase();
+        if (r === "pemilik") return "Pemilik";
+        if (r === "admin") return "Admin";
+        return "Anggota";
     },
 
     render() {
-        const p = this.getProfileData();
-        const role = localStorage.getItem("nl_role") || "user";
-        const roleLabel =
-            role === "pemilik" ? "Pemilik" : role === "admin" ? "Admin Kurator" : "Anggota Komunitas";
-        const savedCultures = JSON.parse(localStorage.getItem("nl_saved") || "[]");
+        const userId = this.getStore("nl_user_id");
+        const name = this.getStore("nl_name", "Pengguna SvaraNusa");
+        const email = this.getStore("nl_email", "-");
+        const phone = this.getStore("nl_phone", "");
+        const region = this.getStore("nl_region", "");
+        const interest = this.getStore("nl_interest", "");
+        const bio = this.getStore("nl_bio", "Penjaga & penggerak budaya Nusantara di SvaraNusa");
+        const role = this.getStore("nl_role", "user");
 
-        const completedCourses = courseData.filter((c) => {
-            const done = JSON.parse(localStorage.getItem("nl_course_" + c.id) || "[]");
-            return done.length >= c.modules.length;
-        }).length;
+        const avatarKey = userId ? `nl_avatar_${userId}` : "nl_avatar";
+        const avatar = localStorage.getItem(avatarKey) || "";
+        const initial = (name.trim()[0] || "S").toUpperCase();
 
-        const avatarHtml = p.avatar
-            ? `<img src="${p.avatar}" alt="Foto Profil">`
-            : (p.name[0] || "S").toUpperCase();
+        const savedIds = JSON.parse(localStorage.getItem("nl_saved") || "[]");
+        const doneLessons = JSON.parse(localStorage.getItem("nl_done_lessons") || "[]");
+        const totalCourses = typeof COURSES !== "undefined" && Array.isArray(COURSES) ? COURSES.length : 4;
+
+        const minatList = [
+            "Tari Tradisional",
+            "Musik & Alat Musik",
+            "Kuliner Nusantara",
+            "Kerajinan & Batik",
+            "Upacara Adat",
+            "Bahasa & Aksara",
+        ];
 
         return `
             ${head("Profil Pengguna", "Kelola informasi akun, foto profil, dan riwayat kontribusi Anda.")}
 
-            <section class="card profile-hero-card">
-                <div class="profile-cover"></div>
-                <div class="profile-hero-body">
+            <div class="profile-shell">
+                <aside class="profile-sidebar-card">
+                    <div class="profile-hero-cover">
+                        <span class="profile-cover-badge">${this.roleLabel(role)}</span>
+                    </div>
+
                     <div class="profile-identity">
                         <div class="profile-avatar-wrap">
-                            <div class="profile-avatar-lg" id="profileAvatarPreview">${avatarHtml}</div>
-                            <button type="button" class="profile-avatar-btn" id="triggerAvatarUpload" title="Ganti foto profil">
+                            <div class="profile-avatar-circle" id="profileAvatarPreview">
+                                ${avatar ? `<img src="${avatar}" alt="Foto Profil">` : initial}
+                            </div>
+                            <button type="button" class="profile-avatar-btn" id="btnPickAvatar" title="Ubah foto profil">
                                 <i data-lucide="camera"></i>
                             </button>
-                            <input type="file" id="profileAvatarInput" accept="image/*" class="hidden">
+                            <input type="file" id="avatarInput" accept="image/*" hidden>
                         </div>
-                        <div class="profile-identity-meta">
-                            <h2 id="profileDisplayName">${p.name}</h2>
-                            <p id="profileDisplayBio">${p.bio || "Penjaga & penggerak budaya Nusantara di SvaraNusa"}</p>
-                            <div class="profile-badges">
-                                <span class="tag">${roleLabel}</span>
-                                ${p.region ? `<span class="tag">${p.region}</span>` : ""}
-                                ${p.interest ? `<span class="tag">Minat: ${p.interest}</span>` : ""}
-                            </div>
-                        </div>
+                        <h3 id="profileDisplayName">${name}</h3>
+                        <p id="profileDisplayBio">${bio}</p>
                     </div>
-                </div>
-            </section>
 
-            <section class="profile-stats-row">
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon"><i data-lucide="send"></i></div>
-                    <div>
-                        <strong id="statUserSubmissions">-</strong>
-                        <small>Kiriman saya</small>
+                    <div class="profile-stats-strip">
+                        <div class="profile-stat-box">
+                            <strong id="statMyCount">0</strong>
+                            <span>Kiriman</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <strong id="statSavedCount">${savedIds.length}</strong>
+                            <span>Tersimpan</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <strong>${doneLessons.length}/${totalCourses}</strong>
+                            <span>Kelas</span>
+                        </div>
                     </div>
-                </div>
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon"><i data-lucide="bookmark"></i></div>
-                    <div>
-                        <strong>${savedCultures.length}</strong>
-                        <small>Warisan tersimpan</small>
-                    </div>
-                </div>
-                <div class="profile-stat-card">
-                    <div class="profile-stat-icon"><i data-lucide="award"></i></div>
-                    <div>
-                        <strong>${completedCourses}/${courseData.length}</strong>
-                        <small>Kelas diselesaikan</small>
-                    </div>
-                </div>
-            </section>
 
-            <div class="profile-grid">
-                <section class="card">
-                    <div class="card-head">
-                        <h3>Informasi profil</h3>
+                    <div class="profile-meta-list">
+                        <div class="profile-meta-item">
+                            <i data-lucide="mail"></i>
+                            <span>${email || "-"}</span>
+                        </div>
+                        <div class="profile-meta-item">
+                            <i data-lucide="phone"></i>
+                            <span id="metaPhone">${phone || "Nomor telepon belum diisi"}</span>
+                        </div>
+                        <div class="profile-meta-item">
+                            <i data-lucide="map-pin"></i>
+                            <span id="metaRegion">${region || "Asal daerah belum diisi"}</span>
+                        </div>
+                        <div class="profile-meta-item">
+                            <i data-lucide="sparkles"></i>
+                            <span id="metaInterest">${interest || "Minat budaya belum dipilih"}</span>
+                        </div>
                     </div>
-                    <form id="profileForm" class="form-grid">
-                        <div class="field">
-                            <label>Nama lengkap</label>
-                            <input id="profileName" value="${p.name}" required>
-                        </div>
-                        <div class="field">
-                            <label>Email</label>
-                            <input id="profileEmail" type="email" value="${p.email}" placeholder="Email belum diatur">
-                        </div>
-                        <div class="field">
-                            <label>Nomor telepon</label>
-                            <input id="profilePhone" type="tel" value="${p.phone}" placeholder="08xxxxxxxxxx">
-                        </div>
-                        <div class="field">
-                            <label>Asal daerah</label>
-                            <input id="profileRegion" value="${p.region}" placeholder="Kota / Provinsi">
-                        </div>
-                        <div class="field full">
-                            <label>Minat budaya</label>
-                            <select id="profileInterest">
-                                <option value="">Pilih minat</option>
-                                ${["Tari", "Musik", "Kerajinan", "Pertunjukan", "Kuliner", "Arsitektur", "Upacara Adat", "Bahasa & Aksara"]
-                                    .map((opt) => `<option value="${opt}" ${p.interest === opt ? "selected" : ""}>${opt}</option>`)
-                                    .join("")}
-                            </select>
-                        </div>
-                        <div class="field full">
-                            <label>Bio singkat</label>
-                            <textarea id="profileBio" rows="3" placeholder="Ceritakan minat atau peran Anda dalam pelestarian budaya...">${p.bio}</textarea>
-                        </div>
-                        <div class="field full">
-                            <button type="submit" class="btn btn-primary">Simpan perubahan</button>
-                        </div>
-                    </form>
-                </section>
+                </aside>
 
-                <div class="profile-side-stack">
+                <div class="profile-main-col">
                     <section class="card">
                         <div class="card-head">
-                            <h3>Riwayat kiriman saya</h3>
+                            <h3>Informasi profil</h3>
+                            <span class="tag">Akun Saya</span>
                         </div>
-                        <div id="mySubmissionsList" class="profile-history-list">
-                            <p class="muted">Memuat riwayat kiriman...</p>
-                        </div>
+                        <form id="profileForm" class="form-grid">
+                            <div class="field">
+                                <label>Nama lengkap</label>
+                                <input id="pName" value="${name}" required>
+                            </div>
+                            <div class="field">
+                                <label>Email</label>
+                                <input id="pEmail" type="email" value="${email === "-" ? "" : email}" required>
+                            </div>
+                            <div class="field">
+                                <label>Nomor telepon</label>
+                                <input id="pPhone" value="${phone}" placeholder="08xxxxxxxxxx">
+                            </div>
+                            <div class="field">
+                                <label>Asal daerah</label>
+                                <input id="pRegion" value="${region}" placeholder="Kota / Provinsi">
+                            </div>
+                            <div class="field">
+                                <label>Minat budaya</label>
+                                <select id="pInterest">
+                                    <option value="">Pilih minat</option>
+                                    ${minatList
+                                        .map((m) => `<option value="${m}" ${interest === m ? "selected" : ""}>${m}</option>`)
+                                        .join("")}
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Bio singkat</label>
+                                <input id="pBio" value="${bio}" placeholder="Ceritakan peran budaya Anda">
+                            </div>
+                            <div class="field full" style="display:flex;justify-content:flex-end">
+                                <button class="btn btn-primary" type="submit">
+                                    Simpan perubahan <i data-lucide="save"></i>
+                                </button>
+                            </div>
+                        </form>
                     </section>
 
                     <section class="card">
-                        <div class="card-head">
-                            <h3>Warisan tersimpan</h3>
+                        <div class="profile-tabs">
+                            <button type="button" class="profile-tab-btn active" data-ptab="history">
+                                Riwayat Kiriman (<span id="tabHistoryCount">0</span>)
+                            </button>
+                            <button type="button" class="profile-tab-btn" data-ptab="saved">
+                                Warisan Tersimpan (${savedIds.length})
+                            </button>
                         </div>
-                        <div id="mySavedList" class="profile-saved-list">
-                            ${
-                                savedCultures.length
-                                    ? savedCultures
-                                          .map(
-                                              (name) => `
-                                        <div class="profile-saved-item">
-                                            <div>
-                                                <strong>${name}</strong>
-                                                <small>Koleksi favorit Anda</small>
-                                            </div>
-                                            <button type="button" class="btn btn-light" data-open-saved="${name}">Lihat</button>
-                                        </div>`,
-                                          )
-                                          .join("")
-                                    : `<p class="muted">Belum ada warisan yang disimpan.</p>`
-                            }
+
+                        <div id="panelHistory">
+                            <div id="myContribList" class="muted">Memuat riwayat kiriman...</div>
+                        </div>
+
+                        <div id="panelSaved" class="hidden">
+                            <div id="savedList"></div>
                         </div>
                     </section>
                 </div>
@@ -173,13 +182,16 @@ Pages.profile = {
     },
 
     mount() {
-        const triggerBtn = $("#triggerAvatarUpload");
-        const fileInput = $("#profileAvatarInput");
+        const userId = this.getStore("nl_user_id");
+        const avatarKey = userId ? `nl_avatar_${userId}` : "nl_avatar";
 
-        if (triggerBtn && fileInput) {
-            triggerBtn.onclick = () => fileInput.click();
+        // Upload Foto Profil (resize 240x240)
+        const pickBtn = $("#btnPickAvatar");
+        const fileInput = $("#avatarInput");
+        if (pickBtn && fileInput) {
+            pickBtn.onclick = () => fileInput.click();
             fileInput.onchange = (e) => {
-                const file = e.target.files[0];
+                const file = e.target.files?.[0];
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = (ev) => {
@@ -193,13 +205,11 @@ Pages.profile = {
                         const sx = (img.width - size) / 2;
                         const sy = (img.height - size) / 2;
                         ctx.drawImage(img, sx, sy, size, size, 0, 0, 240, 240);
-                        const compressed = canvas.toDataURL("image/jpeg", 0.82);
+                        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+                        localStorage.setItem(avatarKey, dataUrl);
 
-                        const current = this.getProfileData();
-                        current.avatar = compressed;
-                        localStorage.setItem(this.getStorageKey(), JSON.stringify(current));
-
-                        $("#profileAvatarPreview").innerHTML = `<img src="${compressed}" alt="Foto Profil">`;
+                        const preview = $("#profileAvatarPreview");
+                        if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="Foto Profil">`;
                         if (typeof applyTopAvatar === "function") applyTopAvatar();
                         toast("Foto profil berhasil diperbarui.");
                     };
@@ -209,135 +219,126 @@ Pages.profile = {
             };
         }
 
-        const pf = $("#profileForm");
-        if (pf) {
-            pf.onsubmit = (e) => {
+        // Simpan Form Profil
+        const form = $("#profileForm");
+        if (form) {
+            form.onsubmit = (e) => {
                 e.preventDefault();
-                const current = this.getProfileData();
-                const updated = {
-                    ...current,
-                    name: $("#profileName").value.trim() || state.name,
-                    email: $("#profileEmail").value.trim(),
-                    phone: $("#profilePhone").value.trim(),
-                    region: $("#profileRegion").value.trim(),
-                    interest: $("#profileInterest").value,
-                    bio: $("#profileBio").value.trim(),
-                };
+                const name = $("#pName").value.trim();
+                const email = $("#pEmail").value.trim();
+                const phone = $("#pPhone").value.trim();
+                const region = $("#pRegion").value.trim();
+                const interest = $("#pInterest").value;
+                const bio = $("#pBio").value.trim() || "Penjaga & penggerak budaya Nusantara di SvaraNusa";
 
-                state.name = updated.name;
-                localStorage.setItem("nl_name", updated.name);
-                if (updated.email) localStorage.setItem("nl_email", updated.email);
-                if (updated.phone) localStorage.setItem("nl_phone", updated.phone);
-                localStorage.setItem(this.getStorageKey(), JSON.stringify(updated));
+                this.setStore("nl_name", name);
+                this.setStore("nl_email", email);
+                this.setStore("nl_phone", phone);
+                this.setStore("nl_region", region);
+                this.setStore("nl_interest", interest);
+                this.setStore("nl_bio", bio);
 
-                $("#miniName").textContent = updated.name;
-                if (typeof applyTopAvatar === "function") {
-                    applyTopAvatar();
-                } else {
-                    $("#miniAvatar").textContent = updated.name[0].toUpperCase();
-                    $("#topAvatar").textContent = updated.name[0].toUpperCase();
-                }
-
-                toast("Profil berhasil disimpan.");
-                render();
+                if ($("#profileDisplayName")) $("#profileDisplayName").textContent = name;
+                if ($("#profileDisplayBio")) $("#profileDisplayBio").textContent = bio;
+                if ($("#metaPhone")) $("#metaPhone").textContent = phone || "Nomor telepon belum diisi";
+                if ($("#metaRegion")) $("#metaRegion").textContent = region || "Asal daerah belum diisi";
+                if ($("#metaInterest")) $("#metaInterest").textContent = interest || "Minat budaya belum dipilih";
+                if (typeof applyTopAvatar === "function") applyTopAvatar();
+                toast("Profil berhasil diperbarui.");
             };
         }
 
-        $$("[data-open-saved]").forEach((btn) => {
+        // Switch Tab Aktivitas
+        $$("[data-ptab]").forEach((btn) => {
             btn.onclick = () => {
-                state.page = "catalog";
-                render();
-                setTimeout(() => openCulture(btn.dataset.openSaved), 40);
+                $$("[data-ptab]").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                const isHistory = btn.dataset.ptab === "history";
+                $("#panelHistory")?.classList.toggle("hidden", !isHistory);
+                $("#panelSaved")?.classList.toggle("hidden", isHistory);
             };
         });
 
-        this.loadMySubmissions();
+        this.loadSavedCultures();
+        this.loadMyHistory(userId);
+        if (typeof icons === "function") icons();
     },
 
-    async loadMySubmissions() {
-        const box = $("#mySubmissionsList");
-        const statEl = $("#statUserSubmissions");
-        if (!box) return;
+    loadSavedCultures() {
+        const wrap = $("#savedList");
+        if (!wrap) return;
+        const savedIds = JSON.parse(localStorage.getItem("nl_saved") || "[]");
+        const list = typeof CULTURES !== "undefined"
+            ? CULTURES.filter((c) => savedIds.includes(c.id))
+            : [];
 
-        const uid = String(localStorage.getItem("nl_user_id") || "");
-        if (!uid) {
-            if (statEl) statEl.textContent = "0";
-            box.innerHTML = `<p class="muted">Masuk dengan akun terdaftar untuk melihat riwayat kiriman.</p>`;
-            return;
-        }
+        wrap.innerHTML = list.length
+            ? list
+                  .map(
+                      (c) => `
+                    <div class="profile-activity-item">
+                        <div>
+                            <strong>${c.nama || c.name}</strong>
+                            <div class="muted" style="font-size:12px">${c.daerah || c.region || ""} · ${c.kategori || ""}</div>
+                        </div>
+                        <button type="button" class="btn btn-light" style="padding:6px 12px" onclick="openCulture && openCulture('${c.id}')">Lihat</button>
+                    </div>`,
+                  )
+                  .join("")
+            : `<p class="muted" style="margin:0">Belum ada warisan yang disimpan.</p>`;
+    },
+
+    async loadMyHistory(userId) {
+        const wrap = $("#myContribList");
+        if (!wrap) return;
 
         try {
-            const toRows = (raw) => (Array.isArray(raw) ? raw : raw?.rows || raw?.data || []);
-
-            const [rawK, rawA, rawS] = await Promise.all([
+            const [cRes, aRes, sRes] = await Promise.all([
                 fetch("api/contribute.php").then((r) => r.json()).catch(() => []),
                 fetch("api/agenda.php").then((r) => r.json()).catch(() => []),
                 fetch("api/sanggar.php").then((r) => r.json()).catch(() => []),
             ]);
 
-            const resKontribusi = toRows(rawK);
-            const resAgenda = toRows(rawA);
-            const resSanggar = toRows(rawS);
+            const matchUser = (r) => !userId || String(r.user_id) === String(userId);
 
-            const mine = [];
-            resKontribusi
-                .filter((x) => String(x.user_id) === uid)
-                .forEach((x) =>
-                    mine.push({
-                        jenis: "Kontribusi Warisan",
-                        judul: x.nama_warisan,
-                        info: `${x.daerah} · ${x.kategori}`,
-                        status: x.status_verifikasi || "Menunggu Verifikasi",
-                    }),
-                );
+            const items = [
+                ...this.toRows(cRes).filter(matchUser).map((r) => ({
+                    title: r.nama_warisan || "-",
+                    meta: `Kontribusi · ${r.daerah || "-"} · ${r.kategori || "-"}`,
+                    status: r.status_verifikasi || "Menunggu",
+                })),
+                ...this.toRows(aRes).filter(matchUser).map((r) => ({
+                    title: r.nama_acara || "-",
+                    meta: `Agenda Budaya · ${r.tanggal || "-"} · ${r.lokasi || "-"}`,
+                    status: r.status_verifikasi || "Menunggu",
+                })),
+                ...this.toRows(sRes).filter(matchUser).map((r) => ({
+                    title: r.nama_sanggar || "-",
+                    meta: `Sanggar / Komunitas · ${r.lokasi || "-"} · ${r.jenis || "-"}`,
+                    status: r.status_verifikasi || "Menunggu",
+                })),
+            ];
 
-            resAgenda
-                .filter((x) => String(x.user_id) === uid)
-                .forEach((x) =>
-                    mine.push({
-                        jenis: "Agenda Budaya",
-                        judul: x.nama_acara,
-                        info: `${x.tanggal} · ${x.lokasi}`,
-                        status: x.status_verifikasi || "Menunggu Verifikasi",
-                    }),
-                );
+            if ($("#statMyCount")) $("#statMyCount").textContent = items.length;
+            if ($("#tabHistoryCount")) $("#tabHistoryCount").textContent = items.length;
 
-            resSanggar
-                .filter((x) => String(x.user_id) === uid)
-                .forEach((x) =>
-                    mine.push({
-                        jenis: "Sanggar / Komunitas",
-                        judul: x.nama_sanggar,
-                        info: `${x.lokasi} · ${x.jenis}`,
-                        status: x.status_verifikasi || "Menunggu Verifikasi",
-                    }),
-                );
-
-            if (statEl) statEl.textContent = String(mine.length);
-
-            if (!mine.length) {
-                box.innerHTML = `<p class="muted">Anda belum pernah mengirimkan warisan, agenda, atau sanggar.</p>`;
-                return;
-            }
-
-            box.innerHTML = mine
-                .map((m) => {
-                    const cls =
-                        m.status === "Disetujui" ? "ok" : m.status === "Ditolak" ? "no" : "wait";
-                    return `
-                        <div class="profile-history-item">
-                            <div>
-                                <strong>${m.judul}</strong>
-                                <small>${m.jenis} · ${m.info}</small>
-                            </div>
-                            <span class="status-pill ${cls}">${m.status}</span>
-                        </div>
-                    `;
-                })
-                .join("");
-        } catch (err) {
-            if (statEl) statEl.textContent = "0";
-            box.innerHTML = `<p class="muted">Gagal memuat riwayat kiriman dari server.</p>`;
+            wrap.innerHTML = items.length
+                ? items
+                      .map((it) => {
+                          const cls = it.status === "Disetujui" ? "" : it.status === "Ditolak" ? "rejected" : "pending";
+                          return `
+                            <div class="profile-activity-item">
+                                <div>
+                                    <strong>${it.title}</strong>
+                                    <div class="muted" style="font-size:12px">${it.meta}</div>
+                                </div>
+                                <span class="status ${cls}">${it.status}</span>
+                            </div>`;
+                      })
+                      .join("")
+                : `<p class="muted" style="margin:0">Belum ada riwayat kiriman.</p>`;
+        } catch {
+            wrap.innerHTML = `<p class="muted" style="margin:0">Gagal memuat riwayat kiriman.</p>`;
         }
     },
 };
