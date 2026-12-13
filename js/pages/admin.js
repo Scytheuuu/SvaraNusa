@@ -1,25 +1,120 @@
 // ==============================================================
-// HALAMAN [ADMIN & PEMILIK]  (state.page = "admin")
-// - Admin: Verifikasi Kontribusi, Agenda, & Sanggar
-// - Pemilik: Semua verifikasi di atas + Kelola Pengguna & Role
-// Terhubung ke PHP + MySQL (api/contribute.php, api/agenda.php, api/sanggar.php, api/users.php)
+// HALAMAN [ADMIN] (state.page = "admin")
+// Dropdown Akun: Verifikasi Admin (khusus role admin & pemilik)
+// Isi: antrean verifikasi kontribusi, agenda, sanggar, & kelola role user
 // ==============================================================
 
 Pages.admin = {
-    title: "Verifikasi & Kelola",
+    title: "Verifikasi Admin",
+
+    getRole() {
+        return localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user";
+    },
+
+    toRows(raw) {
+        if (Array.isArray(raw)) return raw;
+        if (raw && Array.isArray(raw.rows)) return raw.rows;
+        if (raw && Array.isArray(raw.users)) return raw.users;
+        if (raw && Array.isArray(raw.data)) return raw.data;
+        return [];
+    },
+
+    statusBadge(status) {
+        const s = status || "Menunggu Verifikasi";
+        const cls = s === "Disetujui" ? "" : s === "Ditolak" ? "rejected" : "pending";
+        return `<span class="status ${cls}">${s}</span>`;
+    },
+
     render() {
-        const role = localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user";
+        const role = this.getRole();
         if (role !== "admin" && role !== "pemilik") {
-            return `${head("Akses Terbatas", "Halaman ini hanya dapat diakses oleh Admin atau Pemilik.")}
-            <div class="notice">Anda masuk sebagai anggota komunitas. Gunakan akun Admin atau Pemilik untuk mengakses halaman ini.</div>`;
+            return `
+                ${head("Akses Terbatas", "Halaman ini hanya dapat diakses oleh Admin atau Pemilik.")}
+                <div class="notice">
+                    Anda masuk sebagai anggota komunitas. Gunakan akun Admin atau Pemilik untuk mengakses halaman ini.
+                </div>
+            `;
         }
 
-        const ownerSection =
-            role === "pemilik"
-                ? `<section class="card" style="margin-top:18px">
+        return `
+            ${head("Verifikasi Admin", "Tinjau kiriman kontribusi warisan, agenda, dan sanggar sebelum dipublikasikan.")}
+
+            <section class="card">
+                <div class="card-head">
+                    <h3>Antrean verifikasi kontribusi</h3>
+                    <span class="tag orange" id="badgeContribCount">Memuat...</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kontribusi</th>
+                                <th>Pengirim</th>
+                                <th>Kategori</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminContribRows">
+                            <tr><td colspan="5" class="muted">Memuat data kontribusi...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card" style="margin-top:18px">
+                <div class="card-head">
+                    <h3>Antrean verifikasi agenda &amp; acara</h3>
+                    <span class="tag orange" id="badgeAgendaCount">Memuat...</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Acara</th>
+                                <th>Penanggung Jawab / Instansi</th>
+                                <th>Tanggal</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminAgendaRows">
+                            <tr><td colspan="5" class="muted">Memuat data agenda...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card" style="margin-top:18px">
+                <div class="card-head">
+                    <h3>Antrean verifikasi sanggar &amp; komunitas</h3>
+                    <span class="tag orange" id="badgeSanggarCount">Memuat...</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sanggar / Komunitas</th>
+                                <th>Maestro</th>
+                                <th>Lokasi</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSanggarRows">
+                            <tr><td colspan="5" class="muted">Memuat data sanggar...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            ${
+                role === "pemilik"
+                    ? `
+                <section class="card" style="margin-top:18px">
                     <div class="card-head">
                         <h3>Kelola Pengguna &amp; Role</h3>
-                        <span class="tag orange">Khusus Pemilik</span>
+                        <span class="tag">Khusus Pemilik</span>
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -31,279 +126,253 @@ Pages.admin = {
                                     <th>Ubah Role</th>
                                 </tr>
                             </thead>
-                            <tbody id="ownerUserRows"></tbody>
+                            <tbody id="adminUserRows">
+                                <tr><td colspan="4" class="muted">Memuat daftar pengguna...</td></tr>
+                            </tbody>
                         </table>
                     </div>
-                </section>`
-                : "";
-
-        return `${head(
-            role === "pemilik" ? "Panel Pemilik & Verifikasi" : "Verifikasi Kontribusi, Agenda & Sanggar",
-            role === "pemilik"
-                ? "Tinjau kiriman komunitas, agenda acara, pendaftaran sanggar, dan kelola hak akses pengguna."
-                : "Tinjau kiriman budaya, agenda acara, dan pendaftaran sanggar sebelum dipublikasikan.",
-        )}
-        <section class="card">
-            <div class="card-head">
-                <h3>Antrean verifikasi kontribusi</h3>
-                <span class="tag orange" id="pendingCount">Memuat…</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Kontribusi</th>
-                            <th>Pengirim</th>
-                            <th>Kategori</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminRows"></tbody>
-                </table>
-            </div>
-        </section>
-        <section class="card" style="margin-top:18px">
-            <div class="card-head">
-                <h3>Antrean verifikasi agenda &amp; acara</h3>
-                <span class="tag orange" id="agendaPendingCount">Memuat…</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Acara</th>
-                            <th>Penanggung Jawab / Instansi</th>
-                            <th>Tanggal</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminAgendaRows"></tbody>
-                </table>
-            </div>
-        </section>
-        <section class="card" style="margin-top:18px">
-            <div class="card-head">
-                <h3>Antrean verifikasi sanggar &amp; komunitas</h3>
-                <span class="tag orange" id="sanggarPendingCount">Memuat…</span>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Sanggar / Komunitas</th>
-                            <th>Maestro</th>
-                            <th>Lokasi</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminSanggarRows"></tbody>
-                </table>
-            </div>
-        </section>
-        ${ownerSection}`;
+                </section>
+            `
+                    : ""
+            }
+        `;
     },
-    async mount() {
-        const role = sessionStorage.getItem("nl_role") || "user";
+
+    mount() {
+        const role = this.getRole();
         if (role !== "admin" && role !== "pemilik") return;
 
-        // 1) Antrean Kontribusi Warisan
-        const tbody = $("#adminRows");
-        const badge = $("#pendingCount");
-        const loadQueue = async () => {
-            try {
-                const res = await fetch("api/contribute.php");
-                const result = await res.json();
-                const rows = result.rows || [];
-                const pending = rows.filter((r) => r.status_verifikasi === "Menunggu").length;
-                badge.textContent = `${pending} menunggu`;
+        this.loadContributions();
+        this.loadAgendas();
+        this.loadSanggars();
+        if (role === "pemilik") this.loadUsers();
+    },
 
-                tbody.innerHTML = rows.length
-                    ? rows
-                          .map(
-                              (r) => `<tr>
-                                  <td><strong>${r.nama_warisan}</strong><br><small class="muted">${r.daerah}</small></td>
-                                  <td>${r.pengirim || "Anggota komunitas"}</td>
-                                  <td>${r.kategori}</td>
-                                  <td><span class="status ${r.status_verifikasi === "Disetujui" ? "" : r.status_verifikasi === "Ditolak" ? "rejected" : "pending"}">${r.status_verifikasi}</span></td>
-                                  <td>
-                                      ${
-                                          r.status_verifikasi === "Menunggu"
-                                              ? `<button class="text-link" data-approve="${r.id}">Setujui</button> · <button class="text-link" style="color:var(--red)" data-reject="${r.id}">Tolak</button>`
-                                              : `<span class="muted">Selesai</span>`
-                                      }
-                                  </td>
-                              </tr>`,
-                          )
-                          .join("")
-                    : '<tr><td colspan="5" class="muted">Belum ada kontribusi masuk.</td></tr>';
-
-                const updateStatus = async (id, status) => {
-                    const resPut = await fetch("api/contribute.php", {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ id: Number(id), status }),
-                    });
-                    const out = await resPut.json();
-                    toast(out.message || "Status diperbarui.");
-                    if (window.loadApprovedWarisan) await window.loadApprovedWarisan();
-                    loadQueue();
-                };
-
-                $$("[data-approve]").forEach((b) => (b.onclick = () => updateStatus(b.dataset.approve, "Disetujui")));
-                $$("[data-reject]").forEach((b) => (b.onclick = () => updateStatus(b.dataset.reject, "Ditolak")));
-            } catch {
-                tbody.innerHTML = '<tr><td colspan="5" class="muted">Gagal memuat data dari server PHP.</td></tr>';
+    async updateStatus(endpoint, id, status) {
+        try {
+            const res = await fetch(endpoint, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, status_verifikasi: status }),
+            });
+            const out = await res.json();
+            if (!res.ok || out.ok === false) {
+                toast(out.message || out.error || "Gagal memperbarui status.");
+                return false;
             }
-        };
-        loadQueue();
+            toast(`Status diubah menjadi ${status}.`);
+            return true;
+        } catch (err) {
+            toast("Gagal terhubung ke server.");
+            return false;
+        }
+    },
 
-        // 2) Antrean Agenda & Acara
-        const agTbody = $("#adminAgendaRows");
-        const agBadge = $("#agendaPendingCount");
-        const loadAgendaQueue = async () => {
-            try {
-                const res = await fetch("api/agenda.php");
-                const result = await res.json();
-                const rows = result.rows || [];
-                const pending = rows.filter((r) => r.status_verifikasi === "Menunggu").length;
-                agBadge.textContent = `${pending} menunggu`;
+    async loadContributions() {
+        const tbody = $("#adminContribRows");
+        const badge = $("#badgeContribCount");
+        if (!tbody) return;
 
-                agTbody.innerHTML = rows.length
-                    ? rows
-                          .map(
-                              (r) => `<tr>
-                                  <td><strong>${r.nama_acara}</strong><br><small class="muted">${r.lokasi} · ${r.tiket}</small></td>
-                                  <td>${r.penanggung_jawab || r.pengaju || "Anggota komunitas"}<br><small class="muted">${r.nama_instansi || ""}</small></td>
-                                  <td>${r.tanggal}</td>
-                                  <td><span class="status ${r.status_verifikasi === "Disetujui" ? "" : r.status_verifikasi === "Ditolak" ? "rejected" : "pending"}">${r.status_verifikasi}</span></td>
-                                  <td>
-                                      ${
-                                          r.status_verifikasi === "Menunggu"
-                                              ? `<button class="text-link" data-ag-ok="${r.id}">Setujui</button> · <button class="text-link" style="color:var(--red)" data-ag-no="${r.id}">Tolak</button>`
-                                              : `<span class="muted">Selesai</span>`
-                                      }
-                                  </td>
-                              </tr>`,
-                          )
-                          .join("")
-                    : '<tr><td colspan="5" class="muted">Belum ada pengajuan agenda.</td></tr>';
+        try {
+            const res = await fetch("api/contribute.php");
+            const rows = this.toRows(await res.json());
+            const pending = rows.filter((r) => (r.status_verifikasi || "Menunggu Verifikasi") === "Menunggu Verifikasi").length;
+            if (badge) badge.textContent = `${pending} menunggu`;
 
-                const updateAg = async (id, status) => {
-                    const resPut = await fetch("api/agenda.php", {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ id: Number(id), status }),
-                    });
-                    const out = await resPut.json();
-                    toast(out.message || "Status agenda diperbarui.");
-                    if (window.loadApprovedAgenda) await window.loadApprovedAgenda();
-                    loadAgendaQueue();
+            tbody.innerHTML = rows.length
+                ? rows
+                      .map(
+                          (r) => `
+                        <tr>
+                            <td><strong>${r.nama_warisan || "-"}</strong><br><small class="muted">${r.daerah || "-"}</small></td>
+                            <td>${r.pengirim || (r.user_id ? "User #" + r.user_id : "Anggota komunitas")}</td>
+                            <td>${r.kategori || "-"}</td>
+                            <td>${this.statusBadge(r.status_verifikasi)}</td>
+                            <td style="white-space:nowrap">
+                                <button type="button" class="text-link" data-c-ok="${r.id}">Setujui</button> ·
+                                <button type="button" class="text-link" style="color:var(--red)" data-c-no="${r.id}">Tolak</button>
+                            </td>
+                        </tr>`,
+                      )
+                      .join("")
+                : `<tr><td colspan="5" class="muted">Belum ada kiriman kontribusi.</td></tr>`;
+
+            $$("[data-c-ok]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.updateStatus("api/contribute.php", b.dataset.cOk, "Disetujui")) {
+                        if (typeof loadApprovedWarisan === "function") await loadApprovedWarisan();
+                        this.loadContributions();
+                    }
                 };
-
-                $$("[data-ag-ok]").forEach((b) => (b.onclick = () => updateAg(b.dataset.agOk, "Disetujui")));
-                $$("[data-ag-no]").forEach((b) => (b.onclick = () => updateAg(b.dataset.agNo, "Ditolak")));
-            } catch {
-                agTbody.innerHTML = '<tr><td colspan="5" class="muted">Gagal memuat antrean agenda.</td></tr>';
-            }
-        };
-        loadAgendaQueue();
-
-        // 3) Antrean Sanggar & Komunitas
-        const sgTbody = $("#adminSanggarRows");
-        const sgBadge = $("#sanggarPendingCount");
-        const loadSanggarQueue = async () => {
-            try {
-                const res = await fetch("api/sanggar.php");
-                const result = await res.json();
-                const rows = result.rows || [];
-                const pending = rows.filter((r) => r.status_verifikasi === "Menunggu").length;
-                sgBadge.textContent = `${pending} menunggu`;
-
-                sgTbody.innerHTML = rows.length
-                    ? rows
-                          .map(
-                              (r) => `<tr>
-                                  <td><strong>${r.nama_sanggar}</strong><br><small class="muted">${r.jenis} · ${r.fokus_budaya}</small></td>
-                                  <td>${r.maestro}</td>
-                                  <td>${r.lokasi}</td>
-                                  <td><span class="status ${r.status_verifikasi === "Disetujui" ? "" : r.status_verifikasi === "Ditolak" ? "rejected" : "pending"}">${r.status_verifikasi}</span></td>
-                                  <td>
-                                      ${
-                                          r.status_verifikasi === "Menunggu"
-                                              ? `<button class="text-link" data-sg-ok="${r.id}">Setujui</button> · <button class="text-link" style="color:var(--red)" data-sg-no="${r.id}">Tolak</button>`
-                                              : `<span class="muted">Selesai</span>`
-                                      }
-                                  </td>
-                              </tr>`,
-                          )
-                          .join("")
-                    : '<tr><td colspan="5" class="muted">Belum ada pendaftaran sanggar.</td></tr>';
-
-                const updateSg = async (id, status) => {
-                    const resPut = await fetch("api/sanggar.php", {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ id: Number(id), status }),
-                    });
-                    const out = await resPut.json();
-                    toast(out.message || "Status sanggar diperbarui.");
-                    if (window.loadApprovedSanggar) await window.loadApprovedSanggar();
-                    loadSanggarQueue();
+            });
+            $$("[data-c-no]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.updateStatus("api/contribute.php", b.dataset.cNo, "Ditolak")) {
+                        this.loadContributions();
+                    }
                 };
+            });
+        } catch (err) {
+            if (badge) badge.textContent = "Error";
+            tbody.innerHTML = `<tr><td colspan="5" class="muted">Gagal memuat data kontribusi.</td></tr>`;
+        }
+    },
 
-                $$("[data-sg-ok]").forEach((b) => (b.onclick = () => updateSg(b.dataset.sgOk, "Disetujui")));
-                $$("[data-sg-no]").forEach((b) => (b.onclick = () => updateSg(b.dataset.sgNo, "Ditolak")));
-            } catch {
-                sgTbody.innerHTML = '<tr><td colspan="5" class="muted">Gagal memuat antrean sanggar.</td></tr>';
-            }
-        };
-        loadSanggarQueue();
+    async loadAgendas() {
+        const tbody = $("#adminAgendaRows");
+        const badge = $("#badgeAgendaCount");
+        if (!tbody) return;
 
-        // 4) Kelola Pengguna (Khusus Pemilik)
-        if (role === "pemilik") {
-            const userTbody = $("#ownerUserRows");
-            const loadUsers = async () => {
-                try {
-                    const res = await fetch("api/users.php");
-                    const result = await res.json();
-                    const users = result.rows || [];
-                    userTbody.innerHTML = users
-                        .map(
-                            (u) => `<tr>
-                                <td><strong>${u.username}</strong></td>
-                                <td>${u.email}</td>
-                                <td><span class="tag ${u.role !== "user" ? "orange" : ""}">${u.role}</span></td>
-                                <td>
-                                    <select class="role-select" data-uid="${u.id}">
+        try {
+            const res = await fetch("api/agenda.php");
+            const rows = this.toRows(await res.json());
+            const pending = rows.filter((r) => (r.status_verifikasi || "Menunggu Verifikasi") === "Menunggu Verifikasi").length;
+            if (badge) badge.textContent = `${pending} menunggu`;
+
+            tbody.innerHTML = rows.length
+                ? rows
+                      .map(
+                          (r) => `
+                        <tr>
+                            <td><strong>${r.nama_acara || "-"}</strong><br><small class="muted">${r.lokasi || "-"}</small></td>
+                            <td>${r.penanggung_jawab || "-"}<br><small class="muted">${r.nama_instansi || ""}</small></td>
+                            <td>${r.tanggal || "-"}</td>
+                            <td>${this.statusBadge(r.status_verifikasi)}</td>
+                            <td style="white-space:nowrap">
+                                <button type="button" class="text-link" data-a-ok="${r.id}">Setujui</button> ·
+                                <button type="button" class="text-link" style="color:var(--red)" data-a-no="${r.id}">Tolak</button>
+                            </td>
+                        </tr>`,
+                      )
+                      .join("")
+                : `<tr><td colspan="5" class="muted">Belum ada pengajuan agenda.</td></tr>`;
+
+            $$("[data-a-ok]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.updateStatus("api/agenda.php", b.dataset.aOk, "Disetujui")) {
+                        if (typeof loadApprovedAgenda === "function") await loadApprovedAgenda();
+                        this.loadAgendas();
+                    }
+                };
+            });
+            $$("[data-a-no]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.updateStatus("api/agenda.php", b.dataset.aNo, "Ditolak")) {
+                        this.loadAgendas();
+                    }
+                };
+            });
+        } catch (err) {
+            if (badge) badge.textContent = "Error";
+            tbody.innerHTML = `<tr><td colspan="5" class="muted">Gagal memuat data agenda.</td></tr>`;
+        }
+    },
+
+    async loadSanggars() {
+        const tbody = $("#adminSanggarRows");
+        const badge = $("#badgeSanggarCount");
+        if (!tbody) return;
+
+        try {
+            const res = await fetch("api/sanggar.php");
+            const rows = this.toRows(await res.json());
+            const pending = rows.filter((r) => (r.status_verifikasi || "Menunggu Verifikasi") === "Menunggu Verifikasi").length;
+            if (badge) badge.textContent = `${pending} menunggu`;
+
+            tbody.innerHTML = rows.length
+                ? rows
+                      .map(
+                          (r) => `
+                        <tr>
+                            <td><strong>${r.nama_sanggar || "-"}</strong><br><small class="muted">${r.jenis || "Sanggar"}</small></td>
+                            <td>${r.maestro || "-"}</td>
+                            <td>${r.lokasi || "-"}</td>
+                            <td>${this.statusBadge(r.status_verifikasi)}</td>
+                            <td style="white-space:nowrap">
+                                <button type="button" class="text-link" data-s-ok="${r.id}">Setujui</button> ·
+                                <button type="button" class="text-link" style="color:var(--red)" data-s-no="${r.id}">Tolak</button>
+                            </td>
+                        </tr>`,
+                      )
+                      .join("")
+                : `<tr><td colspan="5" class="muted">Belum ada pendaftaran sanggar.</td></tr>`;
+
+            $$("[data-s-ok]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.updateStatus("api/sanggar.php", b.dataset.sOk, "Disetujui")) {
+                        if (typeof loadApprovedSanggar === "function") await loadApprovedSanggar();
+                        this.loadSanggars();
+                    }
+                };
+            });
+            $$("[data-s-no]", tbody).forEach((b) => {
+                b.onclick = async () => {
+                    if (await this.updateStatus("api/sanggar.php", b.dataset.sNo, "Ditolak")) {
+                        this.loadSanggars();
+                    }
+                };
+            });
+        } catch (err) {
+            if (badge) badge.textContent = "Error";
+            tbody.innerHTML = `<tr><td colspan="5" class="muted">Gagal memuat data sanggar.</td></tr>`;
+        }
+    },
+
+    async loadUsers() {
+        const tbody = $("#adminUserRows");
+        if (!tbody) return;
+
+        try {
+            const res = await fetch("api/users.php");
+            const rows = this.toRows(await res.json());
+
+            tbody.innerHTML = rows.length
+                ? rows
+                      .map(
+                          (u) => `
+                        <tr>
+                            <td><strong>${u.username}</strong></td>
+                            <td>${u.email || "-"}</td>
+                            <td><span class="tag">${u.role || "user"}</span></td>
+                            <td>
+                                <div style="display:flex;gap:8px;align-items:center">
+                                    <select data-role-select="${u.id}" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line)">
                                         <option value="user" ${u.role === "user" ? "selected" : ""}>user</option>
                                         <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
                                         <option value="pemilik" ${u.role === "pemilik" ? "selected" : ""}>pemilik</option>
                                     </select>
-                                </td>
-                            </tr>`,
-                        )
-                        .join("");
+                                    <button type="button" class="btn btn-light" style="padding:6px 12px" data-save-role="${u.id}">Simpan</button>
+                                </div>
+                            </td>
+                        </tr>`,
+                      )
+                      .join("")
+                : `<tr><td colspan="4" class="muted">Belum ada data pengguna.</td></tr>`;
 
-                    $$(".role-select").forEach((sel) => {
-                        sel.onchange = async () => {
-                            const resPut = await fetch("api/users.php", {
-                                method: "PUT",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ id: Number(sel.dataset.uid), role: sel.value }),
-                            });
-                            const out = await resPut.json();
-                            toast(out.message || "Role diperbarui.");
-                            loadUsers();
-                        };
-                    });
-                } catch {
-                    userTbody.innerHTML = '<tr><td colspan="4" class="muted">Gagal memuat daftar pengguna.</td></tr>';
-                }
-            };
-            loadUsers();
+            $$("[data-save-role]", tbody).forEach((btn) => {
+                btn.onclick = async () => {
+                    const id = btn.dataset.saveRole;
+                    const newRole = $(`[data-role-select="${id}"]`, tbody)?.value || "user";
+                    try {
+                        const r = await fetch("api/users.php", {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id, role: newRole }),
+                        });
+                        const out = await r.json();
+                        if (!r.ok || out.ok === false) {
+                            toast(out.message || out.error || "Gagal mengubah role.");
+                            return;
+                        }
+                        toast("Role pengguna berhasil diperbarui.");
+                        this.loadUsers();
+                    } catch (err) {
+                        toast("Gagal terhubung ke server.");
+                    }
+                };
+            });
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="4" class="muted">Gagal memuat daftar pengguna.</td></tr>`;
         }
     },
 };
