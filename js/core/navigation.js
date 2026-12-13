@@ -93,16 +93,202 @@ window.addEventListener(
           }
           #floatingChatBox:not(.hidden) {
             display: flex !important;
+            flex-direction: column !important;
             position: fixed !important;
             bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
             right: 10px !important;
             left: 10px !important;
             width: auto !important;
             max-width: 380px !important;
-            margin-left: auto !important;
+            height: 460px !important;
             max-height: 68vh !important;
             max-height: 68dvh !important;
+            margin-left: auto !important;
+            background: #fbf6f0 !important;
+            color: #2b1d14 !important;
+            border-radius: 18px !important;
+            border: 1px solid rgba(120, 75, 40, 0.18) !important;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42) !important;
+            overflow: hidden !important;
             z-index: 10000 !important;
+          }
+          #floatingChatBox .fchat-head {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            padding: 12px 14px !important;
+            background: #2b1d14 !important;
+            color: #fff !important;
+            flex-shrink: 0 !important;
+          }
+          #floatingChatBox .fchat-head-left {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            min-width: 0 !important;
+          }
+          #floatingChatBox .fchat-head strong {
+            display: block !important;
+            font-size: 14px !important;
+            color: #fff !important;
+          }
+          #floatingChatBox .fchat-head small {
+            display: block !important;
+            font-size: 11.5px !important;
+            color: rgba(255, 255, 255, 0.72) !important;
+          }
+          #floatingChatBox .fchat-icon-btn {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #fff !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            flex-shrink: 0 !important;
+          }
+          #floatingChatBox .fchat-body {
+            flex: 1 1 auto !important;
+            overflow-y: auto !important;
+            padding: 12px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 10px !important;
+            background: #fbf6f0 !important;
+          }
+          #floatingChatBox .fchat-thread-btn {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            border: 1px solid rgba(120, 75, 40, 0.14) !important;
+            background: #fff !important;
+            color: #2b1d14 !important;
+            text-align: left !important;
+            cursor: pointer !important;
+          }
+          #floatingChatBox .fchat-thread-btn strong {
+            display: block !important;
+            font-size: 13.5px !important;
+            color: #2b1d14 !important;
+          }
+          #floatingChatBox .fchat-thread-btn small {
+            display: block !important;
+            font-size: 12px !important;
+            color: #6b5b4f !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+          #floatingChatBox .fchat-avatar {
+            width: 28px !important;
+            height: 28px !important;
+            border-radius: 50% !important;
+            background: #fdebd8 !important;
+            color: #d97724 !important;
+            font-weight: 700 !important;
+            font-size: 12px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: hidden !important;
+            flex-shrink: 0 !important;
+          }
+          #floatingChatBox .fchat-avatar.lg {
+            width: 36px !important;
+            height: 36px !important;
+            font-size: 14px !important;
+          }
+          #floatingChatBox .fchat-avatar img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+          }
+          #floatingChatBox .fchat-row {
+            display: flex !important;
+            align-items: flex-end !important;
+            gap: 8px !important;
+          }
+          #floatingChatBox .fchat-row.mine {
+            justify-content: flex-end !important;
+          }
+          #floatingChatBox .fchat-msg {
+            max-width: 75% !important;
+            padding: 9px 12px !important;
+            border-radius: 14px !important;
+            font-size: 13.5px !important;
+            line-height: 1.4 !important;
+            word-break: break-word !important;
+          }
+          #floatingChatBox .fchat-msg.theirs {
+            background: #fff !important;
+            color: #2b1d14 !important;
+            border: 1px solid rgba(120, 75, 40, 0.12) !important;
+          }
+          #floatingChatBox .fchat-msg.mine {
+            background: #e07a2f !important;
+            color: #fff !important;
+          }
+          #floatingChatBox .fchat-msg small {
+            display: block !important;
+            margin-top: 4px !important;
+            font-size: 10.5px !important;
+            opacity: 0.78 !important;
+          }
+          #floatingChatBox .fchat-del-btn {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            border: none !important;
+            background: transparent !important;
+            color: #b91c1c !important;
+            padding: 4px !important;
+            cursor: pointer !important;
+          }
+          #floatingChatBox .fchat-foot {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 10px 12px !important;
+            background: #fff !important;
+            border-top: 1px solid rgba(120, 75, 40, 0.12) !important;
+            flex-shrink: 0 !important;
+          }
+          #floatingChatBox .fchat-foot input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 1% !important;
+            padding: 9px 12px !important;
+            border-radius: 999px !important;
+            border: 1px solid rgba(120, 75, 40, 0.22) !important;
+            background: #fff !important;
+            color: #2b1d14 !important;
+            font-size: 16px !important;
+          }
+          #floatingChatBox .fchat-foot button {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            background: #e07a2f !important;
+            color: #fff !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            cursor: pointer !important;
           }
           .mobile-drawer-chat {
             -webkit-appearance: none !important;
