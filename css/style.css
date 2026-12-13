@@ -5447,3 +5447,38 @@ input:-webkit-autofill:focus {
     min-width: 0 !important;
   }
 }
+@media (max-width: 640px) {
+  /* Kunci kolom Kata sandi (dan input yang punya tombol) tetap 1 baris */
+  body div:has(> button):has(> input):not(:has(canvas)) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+
+  body div:has(> button):has(> input):not(:has(canvas)) > input {
+    flex: 1 1 auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
+  }
+
+  body div:has(> button):has(> input):not(:has(canvas)) > button,
+  body div:has(> button):has(> input):not(:has(canvas)) > svg {
+    flex-shrink: 0 !important;
+    width: auto !important;
+  }
+
+  /* Baris Captcha: gambar + refresh di atas, input kode full-width di bawah */
+  body div:has(canvas):has(> button):not(:has(input[type="password"])) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center !important;
+  }
+
+  body div:has(canvas):has(> button):not(:has(input[type="password"])) > *:has(input),
+  body div:has(canvas):has(> button):not(:has(input[type="password"])) > input {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
