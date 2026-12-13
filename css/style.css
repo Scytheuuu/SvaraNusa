@@ -5968,3 +5968,32 @@ input:-webkit-autofill:focus {
     font-size: 14.5px !important;
   }
 }
+@media (max-width: 900px) {
+  .mobile-chat-btn {
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f5efe6 !important;
+  }
+
+  .mobile-bottom-nav {
+    z-index: 9999 !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Cegah avatar kanan terpotong tepi pill di iPhone/Android */
+  .topbar,
+  .topbar.scrolled {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+
+  .topbar .avatar,
+  .topbar #topAvatar {
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0;
+  }
+}
