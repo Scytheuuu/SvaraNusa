@@ -6,14 +6,12 @@
     const canvas = document.getElementById("authHoloMap");
     if (!canvas) return;
 
-    // Pindahkan ke body agar tetap terlihat di belakang #app setelah login
     if (canvas.parentElement !== document.body) {
         document.body.prepend(canvas);
     }
 
     const ctx = canvas.getContext("2d");
 
-    // Poligon kepulauan Indonesia (koordinat ternormalisasi 0..1)
     const islands = [
         // Sumatra
         [[0.07, 0.26], [0.12, 0.28], [0.18, 0.37], [0.24, 0.48], [0.27, 0.56], [0.22, 0.58], [0.16, 0.49], [0.10, 0.36]],
@@ -46,12 +44,12 @@
     ];
 
     let dots = [];
-    const particles = Array.from({ length: 28 }, () => ({
+    const particles = Array.from({ length: 32 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 0.8 + Math.random() * 1.4,
+        r: 0.9 + Math.random() * 1.5,
         vy: -0.00018 - Math.random() * 0.00025,
-        alpha: 0.2 + Math.random() * 0.5,
+        alpha: 0.25 + Math.random() * 0.55,
     }));
 
     function pointInPoly(px, py, poly) {
@@ -76,9 +74,9 @@
                     if (x > 0.73) colorLogin = "#f0a854";
                     else if (x > 0.50) colorLogin = "#7ab8f5";
 
-                    let colorApp = "#d89b48";
-                    if (x > 0.73) colorApp = "#f5c774";
-                    else if (x > 0.50) colorApp = "#6ec7bf";
+                    let colorApp = "#e6a74c";
+                    if (x > 0.73) colorApp = "#ffd27d";
+                    else if (x > 0.50) colorApp = "#63d2c6";
 
                     dots.push({ x, y, colorLogin, colorApp, phase: Math.random() * Math.PI * 2 });
                 }
@@ -111,16 +109,16 @@
 
         // 1. Titik-titik peta Nusantara
         for (const d of dots) {
-            const pulse = 0.45 + 0.35 * Math.sin(t * 1.4 + d.phase);
-            ctx.globalAlpha = inApp ? pulse * 0.72 : pulse;
+            const pulse = 0.55 + 0.35 * Math.sin(t * 1.4 + d.phase);
+            ctx.globalAlpha = pulse;
             ctx.fillStyle = inApp ? d.colorApp : d.colorLogin;
             ctx.beginPath();
-            ctx.arc(d.x * w, d.y * h, w < 700 ? 1.5 : 2.1, 0, Math.PI * 2);
+            ctx.arc(d.x * w, d.y * h, w < 700 ? 1.7 : 2.4, 0, Math.PI * 2);
             ctx.fill();
         }
 
         // 2. Garis lengkung koneksi antar pulau
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.3;
         arcs.forEach(([aIdx, bIdx], idx) => {
             const a = nodes[aIdx];
             const b = nodes[bIdx];
@@ -130,8 +128,8 @@
             const cy = Math.min(ay, by) - Math.max(36, h * 0.09);
 
             ctx.save();
-            ctx.globalAlpha = inApp ? 0.28 : 0.38;
-            ctx.strokeStyle = inApp ? "#e8b366" : "#8fd6e8";
+            ctx.globalAlpha = 0.42;
+            ctx.strokeStyle = inApp ? "#f0b85c" : "#8fd6e8";
             ctx.setLineDash([5, 6]);
             ctx.lineDashOffset = -(t * 18 + idx * 10);
             ctx.beginPath();
@@ -144,10 +142,10 @@
             const inv = 1 - p;
             const px = inv * inv * ax + 2 * inv * p * cx + p * p * bx;
             const py = inv * inv * ay + 2 * inv * p * cy + p * p * by;
-            ctx.globalAlpha = inApp ? 0.75 : 0.95;
+            ctx.globalAlpha = 0.95;
             ctx.fillStyle = "#ffe5a3";
             ctx.beginPath();
-            ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+            ctx.arc(px, py, 2.7, 0, Math.PI * 2);
             ctx.fill();
         });
 
@@ -156,19 +154,19 @@
             const nx = n.x * w;
             const ny = n.y * h;
             const ringR = 8 + ((t * 6 + idx * 3) % 10);
-            const ringAlpha = Math.max(0, 0.55 - ((ringR - 8) / 10) * 0.55);
+            const ringAlpha = Math.max(0, 0.6 - ((ringR - 8) / 10) * 0.6);
 
-            ctx.globalAlpha = inApp ? ringAlpha * 0.7 : ringAlpha;
+            ctx.globalAlpha = ringAlpha;
             ctx.strokeStyle = "#f0b85c";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.arc(nx, ny, ringR, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.globalAlpha = inApp ? 0.75 : 0.95;
+            ctx.globalAlpha = 0.95;
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+            ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
             ctx.fill();
         });
 
@@ -176,7 +174,7 @@
         for (const p of particles) {
             p.y += p.vy;
             if (p.y < 0) p.y = 1;
-            ctx.globalAlpha = inApp ? p.alpha * 0.75 : p.alpha;
+            ctx.globalAlpha = p.alpha;
             ctx.fillStyle = "#f5c774";
             ctx.beginPath();
             ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);

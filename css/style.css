@@ -6092,12 +6092,38 @@ body:has(#auth:not(.hidden)) {
         pointer-events: auto !important;
     }
 }
-/* ===== TEMA MALAM WAYANG + PETA HOLOGRAM (#auth) ===== */
+/* ===== LATAR UTAMA & HOLOGRAM NUSANTARA (LOGIN + DASHBOARD) ===== */
+body {
+    background: radial-gradient(circle at 50% 35%, rgba(112, 46, 20, 0.52) 0%, #160c09 55%, #0c0705 100%) !important;
+}
+
+#authHoloMap {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+    opacity: 0.92 !important;
+    transition: opacity 0.35s ease;
+}
+
+body:has(#auth.hidden) #authHoloMap {
+    opacity: 0.65 !important;
+}
+
 #auth {
     position: relative;
-    background:
-        radial-gradient(circle at 50% 48%, rgba(112, 46, 20, 0.58) 0%, rgba(28, 13, 9, 0.95) 56%, #0c0705 100%) !important;
+    z-index: 1;
+    background: transparent !important;
     overflow: hidden;
+}
+
+#app,
+#app .main {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
 }
 
 #auth .auth-ring,
@@ -6251,14 +6277,30 @@ body {
 #app .eyebrow {
     color: #b86c14;
 }
-/* ===== PETA HOLOGRAM HALUS DI LATAR SETELAH LOGIN ===== */
-body:has(#auth.hidden) {
-    background: radial-gradient(circle at 50% 20%, rgba(102, 42, 18, 0.45) 0%, #140b08 55%, #0c0705 100%) !important;
+body {
+    background: radial-gradient(circle at 50% 35%, rgba(112, 46, 20, 0.52) 0%, #160c09 55%, #0c0705 100%) !important;
+}
+
+#authHoloMap {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+    opacity: 0.92 !important;
+    transition: opacity 0.35s ease;
 }
 
 body:has(#auth.hidden) #authHoloMap {
-    z-index: 0 !important;
-    opacity: 0.28 !important;
+    opacity: 0.65 !important;
+}
+
+#auth {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+    overflow: hidden;
 }
 
 #app,
