@@ -21,6 +21,16 @@ Pages.donate = {
         return `<strong style="color:#1f1714;">Pembayaran via Transfer Bank (Virtual Account)</strong><p style="margin:6px 0 0;color:#52433b;">Tersedia Virtual Account BCA, Mandiri, BNI, dan BRI dengan verifikasi otomatis.</p>`;
     },
 
+    daysLeftInMonth() {
+        const now = new Date();
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        return Math.max(0, lastDay - now.getDate());
+    },
+
+    currentMonthLabel() {
+        return new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    },
+
     render() {
         const defaultName = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "";
         const role = (localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user").toLowerCase();
@@ -49,6 +59,63 @@ Pages.donate = {
             ${stat("users", "Pendukung", '<span id="donateCount">0</span>', "Kontributor komunitas")}
             ${stat("target", "Target per bulan", '<span id="donatePct">0%</span>', "Dari target Rp100.000.000")}
         </div>
+
+        <section class="card" style="margin-bottom:20px;">
+            <div class="card-head" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+                <div>
+                    <span class="eyebrow" style="color:#c47415;">TRANSPARANSI DANA · ${this.currentMonthLabel().toUpperCase()}</span>
+                    <h3 style="margin:4px 0 0;">Selamatkan Tenun Ikat Sumba dari Kepunahan</h3>
+                </div>
+                <span class="tag">Laporan Bulanan</span>
+            </div>
+
+            <div style="margin-top:8px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
+                    <strong id="trTotal" style="font-size:22px;color:#1f1714;">Rp0</strong>
+                    <span style="font-size:13.5px;color:#5c4d45;">dari target <strong style="color:#1f1714;">Rp100.000.000</strong> / bulan</span>
+                </div>
+                <div style="width:100%;height:11px;border-radius:999px;background:#ece2d7;overflow:hidden;">
+                    <div id="trBar" style="width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#f3c169,#d4832a);transition:width .4s ease;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:#5c4d45;">
+                    <span><strong id="trDonors" style="color:#1f1714;">0</strong> donatur berpartisipasi</span>
+                    <span><strong style="color:#1f1714;">${this.daysLeftInMonth()} hari</strong> lagi di bulan ini</span>
+                </div>
+            </div>
+
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid #eadfce;">
+                <h4 style="margin:0 0 6px;font-size:15px;color:#1f1714;">Cerita &amp; Rencana Penggunaan Dana</h4>
+                <p style="margin:0;font-size:13.5px;line-height:1.6;color:#4a3d36;">
+                    Setiap donasi bulanan disalurkan secara transparan untuk menjaga keberlanjutan penenun tradisional:
+                    membiayai kelas pendampingan generasi muda bersama maestro, pengadaan benang dan pewarna alami,
+                    serta dokumentasi motif langka dan operasional sanggar lokal agar tetap lestari.
+                </p>
+            </div>
+
+            <div style="margin-top:16px;">
+                <h4 style="margin:0 0 10px;font-size:15px;color:#1f1714;">Laporan Alokasi Dana Terkumpul</h4>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+                    <div style="padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                        <small style="display:block;font-size:12px;color:#b86c14;font-weight:700;">50% ALOKASI</small>
+                        <strong id="trAllocTrain" style="display:block;font-size:18px;color:#1f1714;margin:4px 0;">Rp0</strong>
+                        <span style="display:block;font-size:13px;color:#4a3d36;">Pelatihan &amp; kelas penenun muda</span>
+                        <small style="display:block;font-size:11.5px;color:#6c5a50;margin-top:4px;">Target porsi: Rp50.000.000</small>
+                    </div>
+                    <div style="padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                        <small style="display:block;font-size:12px;color:#b86c14;font-weight:700;">30% ALOKASI</small>
+                        <strong id="trAllocMaterial" style="display:block;font-size:18px;color:#1f1714;margin:4px 0;">Rp0</strong>
+                        <span style="display:block;font-size:13px;color:#4a3d36;">Bahan benang &amp; pewarna alami</span>
+                        <small style="display:block;font-size:11.5px;color:#6c5a50;margin-top:4px;">Target porsi: Rp30.000.000</small>
+                    </div>
+                    <div style="padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                        <small style="display:block;font-size:12px;color:#b86c14;font-weight:700;">20% ALOKASI</small>
+                        <strong id="trAllocDoc" style="display:block;font-size:18px;color:#1f1714;margin:4px 0;">Rp0</strong>
+                        <span style="display:block;font-size:13px;color:#4a3d36;">Dokumentasi motif &amp; sanggar</span>
+                        <small style="display:block;font-size:11.5px;color:#6c5a50;margin-top:4px;">Target porsi: Rp20.000.000</small>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section class="card">
             <div class="card-head"><h3>Form dukungan</h3></div>
@@ -333,11 +400,23 @@ Pages.donate = {
                 const res = await fetch(`api/donate.php?${qs}`);
                 const data = await res.json();
                 if (!data.ok) return;
-                const rawPct = Math.min(100, (data.total / target) * 100);
+
+                const total = Number(data.total || 0);
+                const rawPct = Math.min(100, (total / target) * 100);
                 const pctText = rawPct.toFixed(1).replace(/\.0$/, "") + "%";
-                $("#donateTotal").textContent = "Rp" + data.total.toLocaleString("id-ID");
+
+                $("#donateTotal").textContent = "Rp" + total.toLocaleString("id-ID");
                 $("#donateCount").textContent = data.count;
                 $("#donatePct").textContent = pctText;
+
+                // Update bagian Transparansi Dana
+                if ($("#trTotal")) $("#trTotal").textContent = "Rp" + total.toLocaleString("id-ID");
+                if ($("#trBar")) $("#trBar").style.width = Math.max(total > 0 ? 2 : 0, rawPct) + "%";
+                if ($("#trDonors")) $("#trDonors").textContent = data.count;
+                if ($("#trAllocTrain")) $("#trAllocTrain").textContent = "Rp" + Math.round(total * 0.5).toLocaleString("id-ID");
+                if ($("#trAllocMaterial")) $("#trAllocMaterial").textContent = "Rp" + Math.round(total * 0.3).toLocaleString("id-ID");
+                if ($("#trAllocDoc")) $("#trAllocDoc").textContent = "Rp" + Math.round(total * 0.2).toLocaleString("id-ID");
+
                 this.transactions = Array.isArray(data.rows) ? data.rows : [];
                 this.renderHistoryRows();
             } catch {
