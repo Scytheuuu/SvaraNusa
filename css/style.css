@@ -6345,3 +6345,53 @@ html::after {
     display: none !important;
     background: none !important;
 }
+/* ===== FOOTER SOSIAL MEDIA & TOTAL PENGUNJUNG ===== */
+@media (min-width: 901px) {
+    #app .footer-grid {
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    }
+}
+
+.footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.footer-socials a {
+    color: rgba(255, 255, 255, 0.86);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.footer-socials a:hover {
+    color: #f3c169;
+    transform: translateY(-2px);
+}
+
+.footer-visitor-divider {
+    height: 1px;
+    width: 100%;
+    max-width: 185px;
+    background: rgba(255, 255, 255, 0.28);
+    margin: 12px 0;
+}
+
+.footer-visitor-label {
+    display: block;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+    margin-bottom: 4px;
+}
+
+.footer-visitor-count {
+    display: block;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}

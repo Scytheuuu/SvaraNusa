@@ -1142,3 +1142,32 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         if (typeof syncNavbarAvatar === "function") syncNavbarAvatar();
     });
 })();
+// ==============================================================
+// PENGHITUNG TOTAL PENGUNJUNG REAL-TIME (FOOTER)
+// ==============================================================
+(function initVisitorCounter() {
+    const el = document.getElementById("visitorCount");
+    if (!el) return;
+
+    const updateVisitor = async (method = "GET") => {
+        try {
+            const res = await fetch("api/visitors.php", { method });
+            const out = await res.json();
+            if (out && out.ok) {
+                el.textContent = Number(out.total || 0).toLocaleString("id-ID");
+            }
+        } catch {
+            // abaikan jika server belum aktif
+        }
+    };
+
+    const alreadyCounted = sessionStorage.getItem("sv_visited");
+    if (!alreadyCounted) {
+        sessionStorage.setItem("sv_visited", "1");
+        updateVisitor("POST");
+    } else {
+        updateVisitor("GET");
+    }
+
+    setInterval(() => updateVisitor("GET"), 15000);
+})();
