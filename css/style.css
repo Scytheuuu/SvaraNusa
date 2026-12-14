@@ -6251,3 +6251,19 @@ body {
 #app .eyebrow {
     color: #b86c14;
 }
+/* ===== PETA HOLOGRAM HALUS DI LATAR SETELAH LOGIN ===== */
+body:has(#auth.hidden) {
+    background: radial-gradient(circle at 50% 20%, rgba(102, 42, 18, 0.45) 0%, #140b08 55%, #0c0705 100%) !important;
+}
+
+body:has(#auth.hidden) #authHoloMap {
+    z-index: 0 !important;
+    opacity: 0.28 !important;
+}
+
+#app,
+#app .main {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+}

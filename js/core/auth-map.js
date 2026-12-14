@@ -1,13 +1,19 @@
 // ==============================================================
-// CORE: Peta Hologram Nusantara Bergerak di Halaman Login/Daftar
+// CORE: Peta Hologram Nusantara Bergerak (Login & Latar Website)
 // ==============================================================
 
 (function initAuthHoloMap() {
     const canvas = document.getElementById("authHoloMap");
     if (!canvas) return;
+
+    // Pindahkan ke body agar tetap terlihat di belakang #app setelah login
+    if (canvas.parentElement !== document.body) {
+        document.body.prepend(canvas);
+    }
+
     const ctx = canvas.getContext("2d");
 
-    // Poligon sederhana kepulauan Indonesia (koordinat ternormalisasi 0..1)
+    // Poligon kepulauan Indonesia (koordinat ternormalisasi 0..1)
     const islands = [
         // Sumatra
         [[0.07, 0.26], [0.12, 0.28], [0.18, 0.37], [0.24, 0.48], [0.27, 0.56], [0.22, 0.58], [0.16, 0.49], [0.10, 0.36]],
@@ -25,15 +31,14 @@
         [[0.77, 0.46], [0.85, 0.46], [0.93, 0.52], [0.95, 0.62], [0.87, 0.64], [0.79, 0.57], [0.75, 0.50]],
     ];
 
-    // Titik simpul budaya & jalur koneksi antar pulau
     const nodes = [
-        { x: 0.14, y: 0.37 }, // Sumatra Utara/Barat
-        { x: 0.25, y: 0.55 }, // Sumatra Selatan
-        { x: 0.36, y: 0.65 }, // Jawa
-        { x: 0.44, y: 0.41 }, // Kalimantan
-        { x: 0.58, y: 0.46 }, // Sulawesi
-        { x: 0.71, y: 0.45 }, // Maluku
-        { x: 0.87, y: 0.55 }, // Papua
+        { x: 0.14, y: 0.37 },
+        { x: 0.25, y: 0.55 },
+        { x: 0.36, y: 0.65 },
+        { x: 0.44, y: 0.41 },
+        { x: 0.58, y: 0.46 },
+        { x: 0.71, y: 0.45 },
+        { x: 0.87, y: 0.55 },
     ];
 
     const arcs = [
@@ -67,10 +72,15 @@
         for (let x = 0.05; x <= 0.96; x += stepX) {
             for (let y = 0.22; y <= 0.75; y += stepY) {
                 if (islands.some((poly) => pointInPoly(x, y, poly))) {
-                    let color = "#4fd1c5"; // Teal (Barat)
-                    if (x > 0.73) color = "#f0a854"; // Emas-tembaga (Timur)
-                    else if (x > 0.50) color = "#7ab8f5"; // Biru hologram (Tengah)
-                    dots.push({ x, y, color, phase: Math.random() * Math.PI * 2 });
+                    let colorLogin = "#4fd1c5";
+                    if (x > 0.73) colorLogin = "#f0a854";
+                    else if (x > 0.50) colorLogin = "#7ab8f5";
+
+                    let colorApp = "#d89b48";
+                    if (x > 0.73) colorApp = "#f5c774";
+                    else if (x > 0.50) colorApp = "#6ec7bf";
+
+                    dots.push({ x, y, colorLogin, colorApp, phase: Math.random() * Math.PI * 2 });
                 }
             }
         }
@@ -78,8 +88,8 @@
 
     function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = canvas.clientWidth || window.innerWidth;
-        const h = canvas.clientHeight || window.innerHeight;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -92,27 +102,24 @@
     let t = 0;
     function draw() {
         const authEl = document.getElementById("auth");
-        if (authEl && authEl.classList.contains("hidden")) {
-            requestAnimationFrame(draw);
-            return;
-        }
+        const inApp = Boolean(authEl && authEl.classList.contains("hidden"));
+        const w = window.innerWidth;
+        const h = window.innerHeight;
 
-        const w = canvas.clientWidth || window.innerWidth;
-        const h = canvas.clientHeight || window.innerHeight;
         ctx.clearRect(0, 0, w, h);
-        t += 0.02;
+        t += 0.018;
 
         // 1. Titik-titik peta Nusantara
         for (const d of dots) {
             const pulse = 0.45 + 0.35 * Math.sin(t * 1.4 + d.phase);
-            ctx.globalAlpha = pulse;
-            ctx.fillStyle = d.color;
+            ctx.globalAlpha = inApp ? pulse * 0.72 : pulse;
+            ctx.fillStyle = inApp ? d.colorApp : d.colorLogin;
             ctx.beginPath();
             ctx.arc(d.x * w, d.y * h, w < 700 ? 1.5 : 2.1, 0, Math.PI * 2);
             ctx.fill();
         }
 
-        // 2. Garis lengkung koneksi antar pulau (bergerak)
+        // 2. Garis lengkung koneksi antar pulau
         ctx.lineWidth = 1.2;
         arcs.forEach(([aIdx, bIdx], idx) => {
             const a = nodes[aIdx];
@@ -123,8 +130,8 @@
             const cy = Math.min(ay, by) - Math.max(36, h * 0.09);
 
             ctx.save();
-            ctx.globalAlpha = 0.38;
-            ctx.strokeStyle = "#8fd6e8";
+            ctx.globalAlpha = inApp ? 0.28 : 0.38;
+            ctx.strokeStyle = inApp ? "#e8b366" : "#8fd6e8";
             ctx.setLineDash([5, 6]);
             ctx.lineDashOffset = -(t * 18 + idx * 10);
             ctx.beginPath();
@@ -133,36 +140,35 @@
             ctx.stroke();
             ctx.restore();
 
-            // Paket cahaya bergerak di sepanjang lengkungan
             const p = (t * 0.22 + idx * 0.17) % 1;
             const inv = 1 - p;
             const px = inv * inv * ax + 2 * inv * p * cx + p * p * bx;
             const py = inv * inv * ay + 2 * inv * p * cy + p * p * by;
-            ctx.globalAlpha = 0.95;
+            ctx.globalAlpha = inApp ? 0.75 : 0.95;
             ctx.fillStyle = "#ffe5a3";
             ctx.beginPath();
-            ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+            ctx.arc(px, py, 2.5, 0, Math.PI * 2);
             ctx.fill();
         });
 
-        // 3. Lingkaran denyut pada simpul budaya
+        // 3. Lingkaran denyut simpul budaya
         nodes.forEach((n, idx) => {
             const nx = n.x * w;
             const ny = n.y * h;
             const ringR = 8 + ((t * 6 + idx * 3) % 10);
             const ringAlpha = Math.max(0, 0.55 - ((ringR - 8) / 10) * 0.55);
 
-            ctx.globalAlpha = ringAlpha;
+            ctx.globalAlpha = inApp ? ringAlpha * 0.7 : ringAlpha;
             ctx.strokeStyle = "#f0b85c";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.arc(nx, ny, ringR, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.globalAlpha = 0.95;
+            ctx.globalAlpha = inApp ? 0.75 : 0.95;
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+            ctx.arc(nx, ny, 3, 0, Math.PI * 2);
             ctx.fill();
         });
 
@@ -170,7 +176,7 @@
         for (const p of particles) {
             p.y += p.vy;
             if (p.y < 0) p.y = 1;
-            ctx.globalAlpha = p.alpha;
+            ctx.globalAlpha = inApp ? p.alpha * 0.75 : p.alpha;
             ctx.fillStyle = "#f5c774";
             ctx.beginPath();
             ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
