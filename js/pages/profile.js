@@ -87,7 +87,7 @@ Pages.profile = {
         ];
 
         return `
-            ${head("Profil Pengguna", "Kelola informasi akun, foto profil, dan riwayat kontribusi Anda.")}
+            ${head("Profil Pengguna", "Kelola informasi akun, foto profil, kata sandi, dan riwayat kontribusi Anda.")}
 
             <div class="profile-shell">
                 <aside class="profile-sidebar-card">
@@ -183,6 +183,50 @@ Pages.profile = {
                             <div class="field full" style="display:flex;justify-content:flex-end">
                                 <button class="btn btn-primary" type="submit">
                                     Simpan perubahan <i data-lucide="save"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h3>Keamanan Akun &amp; Kata Sandi</h3>
+                            <span class="tag">Kata Sandi</span>
+                        </div>
+                        <form id="passwordForm" class="form-grid">
+                            <div class="field full">
+                                <label>Kata sandi saat ini</label>
+                                <div style="position:relative;display:flex;align-items:center;">
+                                    <input id="pOldPass" type="password" placeholder="Masukkan kata sandi saat ini" required style="width:100%;padding-right:42px;">
+                                    <button type="button" class="profile-toggle-pass" data-ptoggle="pOldPass" aria-label="Lihat kata sandi"
+                                        style="position:absolute;right:10px;background:none;border:none;color:inherit;cursor:pointer;display:grid;place-items:center;opacity:0.8;">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>Kata sandi baru</label>
+                                <div style="position:relative;display:flex;align-items:center;">
+                                    <input id="pNewPass" type="password" minlength="6" placeholder="Minimal 6 karakter" required style="width:100%;padding-right:42px;">
+                                    <button type="button" class="profile-toggle-pass" data-ptoggle="pNewPass" aria-label="Lihat kata sandi baru"
+                                        style="position:absolute;right:10px;background:none;border:none;color:inherit;cursor:pointer;display:grid;place-items:center;opacity:0.8;">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>Konfirmasi kata sandi baru</label>
+                                <div style="position:relative;display:flex;align-items:center;">
+                                    <input id="pConfirmPass" type="password" minlength="6" placeholder="Ulangi kata sandi baru" required style="width:100%;padding-right:42px;">
+                                    <button type="button" class="profile-toggle-pass" data-ptoggle="pConfirmPass" aria-label="Lihat konfirmasi kata sandi"
+                                        style="position:absolute;right:10px;background:none;border:none;color:inherit;cursor:pointer;display:grid;place-items:center;opacity:0.8;">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="field full" style="display:flex;justify-content:flex-end;">
+                                <button class="btn btn-primary" type="submit">
+                                    Perbarui kata sandi <i data-lucide="key-round"></i>
                                 </button>
                             </div>
                         </form>
@@ -312,6 +356,59 @@ Pages.profile = {
             };
         }
 
+        // Toggle Lihat Kata Sandi di Profil
+        $$("[data-ptoggle]").forEach((btn) => {
+            btn.onclick = () => {
+                const inp = document.getElementById(btn.dataset.ptoggle);
+                if (!inp) return;
+                inp.type = inp.type === "password" ? "text" : "password";
+                btn.innerHTML = inp.type === "password" ? '<i data-lucide="eye"></i>' : '<i data-lucide="eye-off"></i>';
+                if (typeof icons === "function") icons();
+            };
+        });
+
+        // Ganti Kata Sandi di Profil
+        const passForm = $("#passwordForm");
+        if (passForm) {
+            passForm.onsubmit = async (e) => {
+                e.preventDefault();
+                if (!userId) {
+                    toast("Fitur ganti kata sandi tersedia untuk akun yang terdaftar di database.");
+                    return;
+                }
+                const current_password = $("#pOldPass").value;
+                const new_password = $("#pNewPass").value;
+                const confirm_password = $("#pConfirmPass").value;
+
+                if (new_password.length < 6) {
+                    toast("Kata sandi baru minimal 6 karakter.");
+                    return;
+                }
+                if (new_password !== confirm_password) {
+                    toast("Konfirmasi kata sandi baru tidak cocok.");
+                    return;
+                }
+
+                try {
+                    const res = await fetch("api/users.php", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            id: userId,
+                            action: "change_password",
+                            current_password,
+                            new_password,
+                        }),
+                    });
+                    const out = await res.json();
+                    toast(out.message || "Kata sandi berhasil diperbarui.");
+                    if (res.ok && out.ok) passForm.reset();
+                } catch {
+                    toast("Gagal terhubung ke server.");
+                }
+            };
+        }
+
         // Switch Tab Aktivitas
         $$("[data-ptab]").forEach((btn) => {
             btn.onclick = () => {
@@ -353,14 +450,14 @@ Pages.profile = {
                       (c) => `
                     <div class="profile-activity-item">
                         <div>
-                            <strong>${c.name}</strong>
-                            <div class="muted" style="font-size:12px">${c.place || ""} · ${c.category || ""}</div>
+                            <strong class="profile-saved-title" style="font-size:15px;font-weight:600;display:block;">${c.name}</strong>
+                            <div class="profile-saved-meta" style="font-size:13.5px;line-height:1.45;opacity:0.88;margin-top:4px;">${c.place || ""} · ${c.category || ""}</div>
                         </div>
-                        <button type="button" class="btn btn-light" style="padding:6px 12px" onclick="openCulture && openCulture('${String(c.name).replace(/'/g, "\\'")}')">Lihat</button>
+                        <button type="button" class="btn btn-light" style="padding:7px 14px;flex-shrink:0;" onclick="openCulture && openCulture('${String(c.name).replace(/'/g, "\\'")}')">Lihat</button>
                     </div>`,
                   )
                   .join("")
-            : `<p class="muted" style="margin:0">Belum ada warisan yang disimpan.</p>`;
+            : `<p class="muted" style="margin:0;font-size:14px;">Belum ada warisan yang disimpan.</p>`;
     },
 
     async loadMyHistory(userId) {
@@ -404,16 +501,16 @@ Pages.profile = {
                           return `
                             <div class="profile-activity-item">
                                 <div>
-                                    <strong>${it.title}</strong>
-                                    <div class="muted" style="font-size:12px">${it.meta}</div>
+                                    <strong style="font-size:15px;font-weight:600;display:block;">${it.title}</strong>
+                                    <div style="font-size:13.5px;line-height:1.45;opacity:0.88;margin-top:4px;">${it.meta}</div>
                                 </div>
                                 <span class="status ${cls}">${it.status}</span>
                             </div>`;
                       })
                       .join("")
-                : `<p class="muted" style="margin:0">Belum ada riwayat kiriman.</p>`;
+                : `<p class="muted" style="margin:0;font-size:14px;">Belum ada riwayat kiriman.</p>`;
         } catch {
-            wrap.innerHTML = `<p class="muted" style="margin:0">Gagal memuat riwayat kiriman.</p>`;
+            wrap.innerHTML = `<p class="muted" style="margin:0;font-size:14px;">Gagal memuat riwayat kiriman.</p>`;
         }
     },
 };

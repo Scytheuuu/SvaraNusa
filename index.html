@@ -2,14 +2,13 @@
 <html lang="id">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>SvaraNusa — Jelajah Warisan Budaya</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-        <link rel="stylesheet" href="css/style.css?v=3">
+        <link rel="stylesheet" href="css/style.css?v=4" />
         <script src="https://unpkg.com/lucide@latest"></script>
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     </head>
@@ -19,8 +18,8 @@
             <div class="auth-stage">
                 <div class="auth-top">
                     <div class="auth-brand">
-                    <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:38px;width:auto;display:block;" />
-                </div>
+                        <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:38px;width:auto;display:block;" />
+                    </div>
                     <span class="auth-top-note">RUANG BUDAYA INDONESIA</span>
                 </div>
                 <div class="auth-center">
@@ -110,6 +109,16 @@
                                 Masuk
                                 <i data-lucide="arrow-right"></i>
                             </button>
+
+                            <div class="auth-social-divider">
+                                <span></span><span>Atau masuk dengan</span><span></span>
+                            </div>
+                            <div class="auth-social-grid">
+                                <button type="button" class="auth-social-btn" data-social-login="Google">Google</button>
+                                <button type="button" class="auth-social-btn" data-social-login="Facebook">Facebook</button>
+                                <button type="button" class="auth-social-btn" data-social-login="X / Twitter">X / Twitter</button>
+                            </div>
+
                             <p class="auth-note" role="status"></p>
                             <small class="auth-demo">
                                 Gunakan akun yang sudah didaftarkan. Belum punya akun? Klik Buat akun.
@@ -150,12 +159,28 @@
                                     required
                                     placeholder="Minimal 6 karakter"
                                 />
+                                <button
+                                    type="button"
+                                    class="show-pass"
+                                    data-show="signupPass"
+                                    aria-label="Lihat kata sandi"
+                                >
+                                    <i data-lucide="eye"></i>
+                                </button>
                             </div>
 
                             <label>Konfirmasi kata sandi</label>
                             <div class="auth-input">
                                 <i data-lucide="shield-check"></i>
                                 <input name="confirm" type="password" required placeholder="Ulangi kata sandi" />
+                                <button
+                                    type="button"
+                                    class="show-pass"
+                                    data-show="signupConfirm"
+                                    aria-label="Lihat konfirmasi kata sandi"
+                                >
+                                    <i data-lucide="eye"></i>
+                                </button>
                             </div>
 
                             <button class="auth-submit" type="submit">
@@ -213,7 +238,7 @@
                         type="button"
                         data-jump="dashboard"
                         aria-label="SvaraNusa, ke Beranda"
-    >
+                    >
                         <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:34px;width:auto;display:block;" />
                     </button>
                     <span class="crumb" id="crumb" style="display: none"></span>
@@ -226,27 +251,27 @@
                         <button class="tnav-item" data-page="agenda">Agenda &amp; Acara</button>
                         <button class="tnav-item" data-page="sanggar">Sanggar &amp; Maestro</button>
                         <div class="dd-wrap">
-                        <button
-                            class="dd-trigger"
-                            type="button"
-                            data-dd="belajar"
-                            aria-expanded="false"
-                            aria-haspopup="true"
-                        >
-                            Belajar
-                            <i data-lucide="chevron-down"></i>
-                        </button>
-                        <div class="dd-menu" id="dd-belajar">
-                            <button class="tnav-item" data-page="learn">
-                                <i data-lucide="graduation-cap"></i>
-                                Kelas Pembelajaran
+                            <button
+                                class="dd-trigger"
+                                type="button"
+                                data-dd="belajar"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                            >
+                                Belajar
+                                <i data-lucide="chevron-down"></i>
                             </button>
-                            <button class="tnav-item" id="createCourseMenuBtn" data-page="createCourse">
-                                <i data-lucide="plus-circle"></i>
-                                Buat Kelas Baru
-                            </button>
+                            <div class="dd-menu" id="dd-belajar">
+                                <button class="tnav-item" data-page="learn">
+                                    <i data-lucide="graduation-cap"></i>
+                                    Kelas Pembelajaran
+                                </button>
+                                <button class="tnav-item" id="createCourseMenuBtn" data-page="createCourse">
+                                    <i data-lucide="plus-circle"></i>
+                                    Buat Kelas Baru
+                                </button>
+                            </div>
                         </div>
-                    </div>
                         <div class="dd-wrap">
                             <button
                                 class="dd-trigger"
@@ -328,15 +353,15 @@
                 <footer class="site-footer">
                     <div class="footer-grid">
                         <div class="footer-brand">
-                        <div class="footer-logo">
-                            <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:36px;width:auto;display:block;" />
+                            <div class="footer-logo">
+                                <img src="images/SvaraNusa.png" alt="SvaraNusa" style="height:36px;width:auto;display:block;" />
+                            </div>
+                            <p>
+                                SvaraNusa adalah ruang kolaboratif digital untuk mengenali, mempelajari, dan melestarikan
+                                warisan budaya Nusantara—mulai dari katalog ensiklopedia, peta sebaran interaktif, agenda
+                                budaya, hingga kelas belajar daring bersama komunitas dan maestro daerah.
+                            </p>
                         </div>
-                        <p>
-                            SvaraNusa adalah ruang kolaboratif digital untuk mengenali, mempelajari, dan melestarikan
-                            warisan budaya Nusantara—mulai dari katalog ensiklopedia, peta sebaran interaktif, agenda
-                            budaya, hingga kelas belajar daring bersama komunitas dan maestro daerah.
-                        </p>
-                    </div>
                         <div class="footer-col">
                             <h4>Jelajah</h4>
                             <button type="button" data-jump="catalog">Katalog Warisan</button>
@@ -414,7 +439,7 @@
         <script src="js/pages/admin.js"></script>
         <!-- 3) Mesin aplikasi: router, navbar, login, pop-up -->
         <script src="js/core/router.js"></script>
-        <script src="js/core/navigation.js?v=10"></script>
+        <script src="js/core/navigation.js?v=11"></script>
         <script src="js/core/auth.js"></script>
         <script src="js/core/dialogs.js?v=7"></script>
         <!-- 4) Terakhir: menyalakan aplikasi -->

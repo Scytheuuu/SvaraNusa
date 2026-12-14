@@ -18,6 +18,43 @@ if ($_SERVER["REQUEST_METHOD"] === "PUT") {
         exit;
     }
 
+    // Ganti kata sandi (dari halaman Profil)
+    if (($data["action"] ?? "") === "change_password" || isset($data["new_password"])) {
+        $currentPassword = (string)($data["current_password"] ?? "");
+        $newPassword = (string)($data["new_password"] ?? "");
+
+        if ($currentPassword === "" || strlen($newPassword) < 6) {
+            http_response_code(400);
+            echo json_encode(["ok" => false, "message" => "Kata sandi lama wajib diisi dan kata sandi baru minimal 6 karakter."]);
+            exit;
+        }
+
+        $stmt = $pdo->prepare("SELECT id, password FROM users WHERE id = ?");
+        $stmt->execute([$id]);
+        $user = $stmt->fetch();
+
+        if (!$user) {
+            http_response_code(404);
+            echo json_encode(["ok" => false, "message" => "Pengguna tidak ditemukan."]);
+            exit;
+        }
+
+        $storedHash = (string)($user["password"] ?? "");
+        $validOld = password_verify($currentPassword, $storedHash) || ($storedHash !== "" && hash_equals($storedHash, $currentPassword));
+        if (!$validOld) {
+            http_response_code(400);
+            echo json_encode(["ok" => false, "message" => "Kata sandi saat ini tidak sesuai."]);
+            exit;
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+        $upd = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+        $upd->execute([$newHash, $id]);
+
+        echo json_encode(["ok" => true, "message" => "Kata sandi berhasil diperbarui."]);
+        exit;
+    }
+
     // Update role (dari halaman Admin)
     if (isset($data["role"])) {
         $role = $data["role"];

@@ -5997,3 +5997,66 @@ input:-webkit-autofill:focus {
     flex-shrink: 0;
   }
 }
+/* Perjelas ukuran & warna daftar Warisan Tersimpan di Profil */
+.profile-shell .saved-item,
+.profile-shell [class*="saved"] {
+  background: #ffffff !important;
+  color: #2b1d14 !important;
+  border: 1px solid rgba(120, 75, 40, 0.16) !important;
+}
+
+.profile-shell .saved-item strong,
+.profile-shell .saved-item h4,
+.profile-shell [class*="saved"] strong {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #2b1d14 !important;
+}
+
+.profile-shell .saved-item small,
+.profile-shell .saved-item span,
+.profile-shell .saved-item p,
+.profile-shell [class*="saved"] small {
+  font-size: 13px !important;
+  color: #5c4a3e !important;
+  opacity: 1 !important;
+}
+/* Tombol Login Sosial (Google, Facebook, X/Twitter) */
+.auth-social-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+  color: rgba(245, 239, 230, 0.58);
+  font-size: 12px;
+}
+
+.auth-social-divider span:first-child,
+.auth-social-divider span:last-child {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.auth-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.auth-social-btn {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5efe6;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-social-btn:hover {
+  border-color: rgba(224, 122, 47, 0.6);
+  background: rgba(224, 122, 47, 0.14);
+}

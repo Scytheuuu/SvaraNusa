@@ -50,7 +50,7 @@ function showAuth(id) {
         }
     });
     $("#authBox").dataset.view = id;
-    $("#authBox").style.setProperty("--auth-h", id === "signup" ? "670px" : id === "login" ? "615px" : "480px");
+    $("#authBox").style.setProperty("--auth-h", id === "signup" ? "680px" : id === "login" ? "700px" : "480px");
     if (id === "login") generateCaptcha();
     icons();
 }
@@ -66,12 +66,75 @@ $$("[data-auth]").forEach(
 $$("[data-show]").forEach(
     (b) =>
         (b.onclick = () => {
-            let input = b.parentElement.querySelector("input");
+            const input = b.parentElement.querySelector("input");
+            if (!input) return;
             input.type = input.type === "password" ? "text" : "password";
             b.innerHTML = input.type === "password" ? '<i data-lucide="eye"></i>' : '<i data-lucide="eye-off"></i>';
             icons();
         }),
 );
+
+// Login Sosial (Google, Facebook, X)
+function openSocialLoginModal(provider) {
+    const labels = { google: "Google", facebook: "Facebook", x: "X (Twitter)" };
+    const providerName = labels[provider] || provider;
+
+    let dlg = $("#socialLoginDialog");
+    if (!dlg) {
+        dlg = document.createElement("dialog");
+        dlg.id = "socialLoginDialog";
+        dlg.className = "confirm-dialog";
+        document.body.appendChild(dlg);
+        dlg.addEventListener("click", (e) => {
+            if (e.target === dlg) dlg.close();
+        });
+    }
+
+    dlg.innerHTML = `
+        <form id="socialLoginForm" style="padding:4px 0;">
+            <h3 style="margin:0 0 6px;">Masuk dengan ${providerName}</h3>
+            <p style="margin:0 0 14px;font-size:13px;opacity:0.85;">Konfirmasi nama dan email akun ${providerName} Anda untuk melanjutkan ke SvaraNusa.</p>
+            <div style="display:grid;gap:10px;text-align:left;">
+                <label style="font-size:13px;font-weight:600;">Nama Lengkap</label>
+                <input id="socialNameInput" type="text" required placeholder="Contoh: Budi Santoso"
+                    style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:inherit;font-size:15px;">
+                <label style="font-size:13px;font-weight:600;">Email ${providerName}</label>
+                <input id="socialEmailInput" type="email" required placeholder="nama@email.com"
+                    style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:inherit;font-size:15px;">
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+                <button type="button" class="btn btn-light" id="socialCancelBtn">Batal</button>
+                <button type="submit" class="btn btn-primary">Lanjutkan</button>
+            </div>
+        </form>
+    `;
+
+    dlg.showModal();
+    $("#socialCancelBtn").onclick = () => dlg.close();
+    $("#socialLoginForm").onsubmit = (e) => {
+        e.preventDefault();
+        const sName = $("#socialNameInput").value.trim();
+        const sEmail = $("#socialEmailInput").value.trim();
+        if (!sName || !sEmail) return;
+
+        state.name = sName;
+        localStorage.setItem("nl_user_id", "");
+        localStorage.setItem("nl_name", sName);
+        localStorage.setItem("nl_email", sEmail);
+        localStorage.setItem("nl_phone", "");
+        localStorage.setItem("nl_role", "user");
+        localStorage.setItem("nl_auth_provider", provider);
+        sessionStorage.setItem("nl_name", sName);
+
+        dlg.close();
+        toast(`Berhasil masuk menggunakan ${providerName}.`);
+        startApp();
+    };
+}
+
+$$("[data-social-login]").forEach((btn) => {
+    btn.onclick = () => openSocialLoginModal(btn.dataset.socialLogin);
+});
 
 if ($("#refreshCaptcha")) {
     $("#refreshCaptcha").onclick = () => {
@@ -80,7 +143,7 @@ if ($("#refreshCaptcha")) {
     };
 }
 
-$("#authBox").style.setProperty("--auth-h", "615px");
+$("#authBox").style.setProperty("--auth-h", "700px");
 generateCaptcha();
 icons();
 
@@ -141,6 +204,7 @@ $("#login").onsubmit = async (e) => {
         localStorage.setItem("nl_email", u.email || "");
         localStorage.setItem("nl_phone", u.no_telp || "");
         localStorage.setItem("nl_role", u.role || "user");
+        localStorage.setItem("nl_auth_provider", "local");
         sessionStorage.setItem("nl_name", state.name);
 
         startApp();
@@ -186,6 +250,7 @@ $("#signup").onsubmit = async (e) => {
             localStorage.setItem("nl_email", u.email || email);
             localStorage.setItem("nl_phone", u.no_telp || no_telp);
             localStorage.setItem("nl_role", u.role || "user");
+            localStorage.setItem("nl_auth_provider", "local");
             sessionStorage.setItem("nl_name", state.name);
             note.textContent = "Akun berhasil dibuat. Membuka dashboard…";
             setTimeout(startApp, 500);
@@ -249,7 +314,9 @@ function startApp() {
 
 $("#logout").onclick = () => {
     sessionStorage.removeItem("nl_name");
-    ["nl_name", "nl_user_id", "nl_email", "nl_phone", "nl_role"].forEach((k) => localStorage.removeItem(k));
+    ["nl_name", "nl_user_id", "nl_email", "nl_phone", "nl_role", "nl_auth_provider"].forEach((k) =>
+        localStorage.removeItem(k),
+    );
     state.name = "";
     $("#app").classList.add("hidden");
     $("#auth").classList.remove("hidden");

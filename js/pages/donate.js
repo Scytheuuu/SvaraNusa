@@ -5,7 +5,31 @@
 
 Pages.donate = {
     title: "Dukung Pelestarian",
+    transactions: [],
+    selectedMethod: "QRIS",
+
+    paymentInfoHtml(method) {
+        if (method === "QRIS") {
+            return `<strong>Pembayaran via QRIS</strong><p style="margin:6px 0 0">Mendukung GoPay, OVO, DANA, ShopeePay, dan seluruh aplikasi mobile banking berlogo QRIS.</p>`;
+        }
+        if (method === "Kartu Kredit") {
+            return `<strong>Pembayaran via Kartu Kredit / Debit Online</strong><p style="margin:6px 0 0">Mendukung Visa, Mastercard, dan JCB dengan verifikasi OTP 3D Secure.</p>`;
+        }
+        if (method === "E-Wallet") {
+            return `<strong>Pembayaran via E-Wallet</strong><p style="margin:6px 0 0">Pilih dompet digital favorit Anda (GoPay, OVO, DANA, atau LinkAja) untuk konfirmasi instan.</p>`;
+        }
+        return `<strong>Pembayaran via Transfer Bank (Virtual Account)</strong><p style="margin:6px 0 0">Tersedia Virtual Account BCA, Mandiri, BNI, dan BRI dengan verifikasi otomatis.</p>`;
+    },
+
     render() {
+        const defaultName = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "";
+        const methods = [
+            { id: "QRIS", label: "QRIS", sub: "Scan semua e-wallet & bank", icon: "qr-code" },
+            { id: "Kartu Kredit", label: "Kartu Kredit", sub: "Visa / Mastercard / JCB", icon: "credit-card" },
+            { id: "E-Wallet", label: "E-Wallet", sub: "GoPay, OVO, DANA, ShopeePay", icon: "wallet" },
+            { id: "Transfer Bank", label: "Transfer Bank", sub: "VA BCA, Mandiri, BNI, BRI", icon: "landmark" },
+        ];
+
         return `${head("Dukung Pelestarian Budaya", "Dukungan Anda membantu komunitas, sanggar, dan pengrajin lokal menjaga tradisi sekaligus menggerakkan ekonomi kreatif.")}
         <div class="welcome">
             <div>
@@ -16,17 +40,19 @@ Pages.donate = {
             </div>
             <div class="welcome-art"><i data-lucide="heart-handshake"></i></div>
         </div>
+
         <div class="grid stats">
             ${stat("heart", "Dukungan terkumpul", '<span id="donateTotal">Rp0</span>', "Total dukungan dari database")}
             ${stat("users", "Pendukung", '<span id="donateCount">0</span>', "Kontributor komunitas")}
             ${stat("target", "Target kampanye", '<span id="donatePct">0%</span>', "Dari target Rp5.000.000")}
         </div>
+
         <section class="card">
             <div class="card-head"><h3>Form dukungan</h3></div>
             <form id="donateForm" class="form-grid">
                 <div class="field">
                     <label>Nama pendukung</label>
-                    <input id="donateName" required placeholder="Nama Anda">
+                    <input id="donateName" required placeholder="Nama Anda" value="${defaultName.replace(/"/g, "&quot;")}">
                 </div>
                 <div class="field">
                     <label>Nominal dukungan</label>
@@ -45,18 +71,217 @@ Pages.donate = {
                     <label>Masukkan nominal lainnya (Rp)</label>
                     <input id="customAmount" type="number" min="1000" step="1000" placeholder="Contoh: 150000">
                 </div>
+
+                <div class="field full">
+                    <label>Metode pembayaran</label>
+                    <div id="paymentMethodsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:4px;">
+                        ${methods
+                            .map(
+                                (m, idx) => `
+                            <button type="button" class="pay-method-btn ${idx === 0 ? "active" : ""}" data-pay-method="${m.id}"
+                                style="display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;border:1.5px solid ${idx === 0 ? "#f39a58" : "rgba(255,255,255,0.14)"};background:${idx === 0 ? "rgba(243,154,88,0.14)" : "rgba(255,255,255,0.03)"};color:inherit;text-align:left;cursor:pointer;">
+                                <i data-lucide="${m.icon}" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;color:#f39a58;"></i>
+                                <span>
+                                    <strong style="display:block;font-size:14px;">${m.label}</strong>
+                                    <small style="display:block;font-size:12px;opacity:0.8;">${m.sub}</small>
+                                </span>
+                            </button>`,
+                            )
+                            .join("")}
+                    </div>
+                    <div id="paymentMethodNote" style="margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);font-size:13px;">
+                        ${this.paymentInfoHtml("QRIS")}
+                    </div>
+                </div>
+
                 <div class="field full">
                     <label>Pesan dukungan</label>
                     <textarea id="donateMessage" placeholder="Tulis pesan untuk komunitas…"></textarea>
                 </div>
                 <div class="field full">
-                    <button class="btn btn-primary">Kirim dukungan</button>
+                    <button class="btn btn-primary" type="submit">Kirim dukungan</button>
                 </div>
             </form>
+        </section>
+
+        <section class="card" style="margin-top:20px;">
+            <div class="card-head" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+                <div>
+                    <h3>Riwayat Pembayaran & Transaksi</h3>
+                    <p style="margin:2px 0 0;font-size:13px;opacity:0.8;">Daftar dukungan yang tercatat beserta bukti transaksi yang dapat diunduh.</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-light" id="btnDownloadCsv">
+                        <i data-lucide="download"></i> Unduh CSV
+                    </button>
+                    <button type="button" class="btn btn-light" id="btnPrintHistory">
+                        <i data-lucide="printer"></i> Cetak / PDF
+                    </button>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="data-table" id="donateHistoryTable">
+                    <thead>
+                        <tr>
+                            <th>Kode Transaksi</th>
+                            <th>Pendukung</th>
+                            <th>Metode</th>
+                            <th>Nominal</th>
+                            <th>Status</th>
+                            <th>Tanggal</th>
+                            <th>Bukti</th>
+                        </tr>
+                    </thead>
+                    <tbody id="donateHistoryBody">
+                        <tr><td colspan="7" style="text-align:center;opacity:0.75;">Memuat riwayat transaksi...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </section>`;
     },
+
+    formatDate(dt) {
+        if (!dt) return "-";
+        const d = new Date(String(dt).replace(" ", "T"));
+        if (isNaN(d.getTime())) return dt;
+        return d.toLocaleString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    },
+
+    renderHistoryRows() {
+        const tbody = $("#donateHistoryBody");
+        if (!tbody) return;
+        if (!this.transactions.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;opacity:0.75;">Belum ada transaksi donasi.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = this.transactions
+            .map(
+                (t, idx) => `
+            <tr>
+                <td><code>${t.kode_transaksi || "-"}</code></td>
+                <td><strong>${t.nama_pendukung || "-"}</strong></td>
+                <td>${t.metode_pembayaran || "QRIS"}</td>
+                <td>Rp${Number(t.nominal || 0).toLocaleString("id-ID")}</td>
+                <td><span class="status">${t.status_pembayaran || "Berhasil"}</span></td>
+                <td>${this.formatDate(t.created_at)}</td>
+                <td>
+                    <button type="button" class="btn btn-light" style="padding:5px 10px;font-size:12px;" data-receipt-idx="${idx}">
+                        Bukti
+                    </button>
+                </td>
+            </tr>`,
+            )
+            .join("");
+
+        $$("[data-receipt-idx]").forEach((btn) => {
+            btn.onclick = () => {
+                const tx = this.transactions[Number(btn.dataset.receiptIdx)];
+                if (tx) this.printReceipt(tx);
+            };
+        });
+    },
+
+    downloadCsv() {
+        if (!this.transactions.length) {
+            toast("Belum ada data transaksi untuk diunduh.");
+            return;
+        }
+        const headers = ["Kode Transaksi", "Nama Pendukung", "Metode Pembayaran", "Nominal (Rp)", "Status", "Pesan", "Tanggal"];
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [
+            headers.map(esc).join(","),
+            ...this.transactions.map((t) =>
+                [
+                    t.kode_transaksi,
+                    t.nama_pendukung,
+                    t.metode_pembayaran,
+                    t.nominal,
+                    t.status_pembayaran,
+                    t.pesan,
+                    t.created_at,
+                ]
+                    .map(esc)
+                    .join(","),
+            ),
+        ];
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `riwayat-donasi-svaranusa-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("Riwayat transaksi CSV berhasil diunduh.");
+    },
+
+    printHistory() {
+        if (!this.transactions.length) {
+            toast("Belum ada data transaksi untuk dicetak.");
+            return;
+        }
+        const win = window.open("", "_blank", "width=900,height=650");
+        if (!win) {
+            toast("Izinkan pop-up browser untuk mencetak riwayat.");
+            return;
+        }
+        const rowsHtml = this.transactions
+            .map(
+                (t) => `
+            <tr>
+                <td>${t.kode_transaksi || "-"}</td>
+                <td>${t.nama_pendukung || "-"}</td>
+                <td>${t.metode_pembayaran || "QRIS"}</td>
+                <td>Rp${Number(t.nominal || 0).toLocaleString("id-ID")}</td>
+                <td>${t.status_pembayaran || "Berhasil"}</td>
+                <td>${this.formatDate(t.created_at)}</td>
+            </tr>`,
+            )
+            .join("");
+        win.document.write(`<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>Riwayat Donasi SvaraNusa</title>
+            <style>body{font-family:Arial,sans-serif;padding:28px;color:#1b1b1b}h2{margin:0 0 6px}p{margin:0 0 18px;color:#555}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}th{background:#f5f5f5}</style>
+            </head><body>
+            <h2>Riwayat Transaksi Donasi — SvaraNusa</h2>
+            <p>Dicetak pada ${new Date().toLocaleString("id-ID")}</p>
+            <table><thead><tr><th>Kode</th><th>Pendukung</th><th>Metode</th><th>Nominal</th><th>Status</th><th>Tanggal</th></tr></thead>
+            <tbody>${rowsHtml}</tbody></table>
+            <script>window.onload=()=>{window.print();}<\/script></body></html>`);
+        win.document.close();
+    },
+
+    printReceipt(t) {
+        const win = window.open("", "_blank", "width=560,height=600");
+        if (!win) {
+            toast("Izinkan pop-up browser untuk melihat bukti transaksi.");
+            return;
+        }
+        win.document.write(`<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>Bukti Transaksi ${t.kode_transaksi}</title>
+            <style>body{font-family:Arial,sans-serif;padding:28px;color:#1b1b1b}.box{border:1px solid #ddd;border-radius:12px;padding:22px;max-width:460px;margin:auto}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e2e2e2;font-size:14px}.row:last-child{border-bottom:none}</style>
+            </head><body><div class="box">
+            <h2 style="margin:0 0 4px;">Bukti Donasi SvaraNusa</h2>
+            <p style="margin:0 0 16px;color:#666;font-size:13px;">Terima kasih atas dukungan pelestarian budaya Nusantara.</p>
+            <div class="row"><span>Kode Transaksi</span><strong>${t.kode_transaksi || "-"}</strong></div>
+            <div class="row"><span>Nama Pendukung</span><strong>${t.nama_pendukung || "-"}</strong></div>
+            <div class="row"><span>Metode Pembayaran</span><strong>${t.metode_pembayaran || "QRIS"}</strong></div>
+            <div class="row"><span>Nominal</span><strong>Rp${Number(t.nominal || 0).toLocaleString("id-ID")}</strong></div>
+            <div class="row"><span>Status</span><strong>${t.status_pembayaran || "Berhasil"}</strong></div>
+            <div class="row"><span>Tanggal</span><span>${this.formatDate(t.created_at)}</span></div>
+            <div class="row"><span>Pesan</span><span>${t.pesan || "-"}</span></div>
+            </div><script>window.onload=()=>{window.print();}<\/script></body></html>`);
+        win.document.close();
+    },
+
     mount() {
         const target = 5000000;
+        this.selectedMethod = "QRIS";
+
         const loadStats = async () => {
             try {
                 const res = await fetch("api/donate.php");
@@ -66,11 +291,31 @@ Pages.donate = {
                 $("#donateTotal").textContent = "Rp" + data.total.toLocaleString("id-ID");
                 $("#donateCount").textContent = data.count;
                 $("#donatePct").textContent = pct + "%";
+                this.transactions = Array.isArray(data.rows) ? data.rows : [];
+                this.renderHistoryRows();
             } catch {
                 // abaikan jika tidak dijalankan lewat localhost
             }
         };
         loadStats();
+
+        $$("[data-pay-method]").forEach((btn) => {
+            btn.onclick = () => {
+                this.selectedMethod = btn.dataset.payMethod;
+                $$("[data-pay-method]").forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle("active", active);
+                    b.style.borderColor = active ? "#f39a58" : "rgba(255,255,255,0.14)";
+                    b.style.background = active ? "rgba(243,154,88,0.14)" : "rgba(255,255,255,0.03)";
+                });
+                if ($("#paymentMethodNote")) {
+                    $("#paymentMethodNote").innerHTML = this.paymentInfoHtml(this.selectedMethod);
+                }
+            };
+        });
+
+        if ($("#btnDownloadCsv")) $("#btnDownloadCsv").onclick = () => this.downloadCsv();
+        if ($("#btnPrintHistory")) $("#btnPrintHistory").onclick = () => this.printHistory();
 
         const f = $("#donateForm");
         const select = $("#donateAmount");
@@ -96,20 +341,25 @@ Pages.donate = {
                 }
 
                 try {
+                    const userId =
+                        Number(localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id")) || null;
                     const res = await fetch("api/donate.php", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
-                            user_id: Number(sessionStorage.getItem("nl_user_id")) || null,
+                            user_id: userId,
                             nama_pendukung: $("#donateName").value.trim(),
                             nominal,
                             pesan: $("#donateMessage").value.trim(),
+                            metode_pembayaran: this.selectedMethod,
                         }),
                     });
                     const result = await res.json();
                     toast(result.message || "Dukungan berhasil dikirim.");
                     if (result.ok) {
                         f.reset();
+                        const savedName = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "";
+                        if (savedName && $("#donateName")) $("#donateName").value = savedName;
                         customWrap.classList.add("hidden");
                         customInput.required = false;
                         loadStats();
@@ -119,5 +369,7 @@ Pages.donate = {
                 }
             };
         }
+
+        if (typeof icons === "function") icons();
     },
 };
