@@ -6309,3 +6309,28 @@ body:has(#auth.hidden) #authHoloMap {
     z-index: 1;
     background: transparent !important;
 }
+/* ===== REDUPKAN SOROTAN PUTIH DI LATAR BELAKANG ===== */
+body::before,
+body::after,
+#app::before,
+#app::after,
+#app .main::before,
+#app .main::after,
+#app .page-wrap::before,
+#app .page-wrap::after,
+#app .page-head::before,
+#app .page-head::after {
+    display: none !important;
+    opacity: 0 !important;
+    background: none !important;
+}
+
+#app .page-wrap,
+#app .page-head {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body {
+    background: radial-gradient(circle at 50% 28%, rgba(88, 35, 16, 0.34) 0%, #140b08 55%, #0c0705 100%) !important;
+}
