@@ -6060,3 +6060,35 @@ input:-webkit-autofill:focus {
   border-color: rgba(224, 122, 47, 0.6);
   background: rgba(224, 122, 47, 0.14);
 }
+/* Sembunyikan menu bawah HP saat masih di halaman Login */
+body:has(#app.hidden) .mobile-bottom-nav,
+body:has(#auth:not(.hidden)) .mobile-bottom-nav {
+    display: none !important;
+}
+
+body:has(#app.hidden),
+body:has(#auth:not(.hidden)) {
+    padding-bottom: 0 !important;
+}
+
+/* Pastikan form login/daftar di HP tidak terpotong */
+@media (max-width: 900px) {
+    #auth .auth-box {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        padding-bottom: 24px !important;
+    }
+
+    #auth .auth-view {
+        position: relative !important;
+        display: none !important;
+    }
+
+    #auth .auth-view.active {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+    }
+}
