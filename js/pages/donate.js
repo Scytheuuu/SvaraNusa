@@ -10,15 +10,15 @@ Pages.donate = {
 
     paymentInfoHtml(method) {
         if (method === "QRIS") {
-            return `<strong>Pembayaran via QRIS</strong><p style="margin:6px 0 0">Mendukung GoPay, OVO, DANA, ShopeePay, dan seluruh aplikasi mobile banking berlogo QRIS.</p>`;
+            return `<strong style="color:#1f1714;">Pembayaran via QRIS</strong><p style="margin:6px 0 0;color:#52433b;">Mendukung GoPay, OVO, DANA, ShopeePay, dan seluruh aplikasi mobile banking berlogo QRIS.</p>`;
         }
         if (method === "Kartu Kredit") {
-            return `<strong>Pembayaran via Kartu Kredit / Debit Online</strong><p style="margin:6px 0 0">Mendukung Visa, Mastercard, dan JCB dengan verifikasi OTP 3D Secure.</p>`;
+            return `<strong style="color:#1f1714;">Pembayaran via Kartu Kredit / Debit Online</strong><p style="margin:6px 0 0;color:#52433b;">Mendukung Visa, Mastercard, dan JCB dengan verifikasi OTP 3D Secure.</p>`;
         }
         if (method === "E-Wallet") {
-            return `<strong>Pembayaran via E-Wallet</strong><p style="margin:6px 0 0">Pilih dompet digital favorit Anda (GoPay, OVO, DANA, atau LinkAja) untuk konfirmasi instan.</p>`;
+            return `<strong style="color:#1f1714;">Pembayaran via E-Wallet</strong><p style="margin:6px 0 0;color:#52433b;">Pilih dompet digital favorit Anda (GoPay, OVO, DANA, atau LinkAja) untuk konfirmasi instan.</p>`;
         }
-        return `<strong>Pembayaran via Transfer Bank (Virtual Account)</strong><p style="margin:6px 0 0">Tersedia Virtual Account BCA, Mandiri, BNI, dan BRI dengan verifikasi otomatis.</p>`;
+        return `<strong style="color:#1f1714;">Pembayaran via Transfer Bank (Virtual Account)</strong><p style="margin:6px 0 0;color:#52433b;">Tersedia Virtual Account BCA, Mandiri, BNI, dan BRI dengan verifikasi otomatis.</p>`;
     },
 
     render() {
@@ -74,22 +74,22 @@ Pages.donate = {
 
                 <div class="field full">
                     <label>Metode pembayaran</label>
-                    <div id="paymentMethodsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:4px;">
+                    <div id="paymentMethodsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:4px;">
                         ${methods
                             .map(
                                 (m, idx) => `
                             <button type="button" class="pay-method-btn ${idx === 0 ? "active" : ""}" data-pay-method="${m.id}"
-                                style="display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;border:1.5px solid ${idx === 0 ? "#f39a58" : "rgba(255,255,255,0.14)"};background:${idx === 0 ? "rgba(243,154,88,0.14)" : "rgba(255,255,255,0.03)"};color:inherit;text-align:left;cursor:pointer;">
-                                <i data-lucide="${m.icon}" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;color:#f39a58;"></i>
+                                style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid ${idx === 0 ? "#e67e22" : "#dfd3c8"};background:${idx === 0 ? "#fff1e3" : "#ffffff"};color:#1f1714;text-align:left;cursor:pointer;transition:all .15s ease;">
+                                <i data-lucide="${m.icon}" style="width:18px;height:18px;flex-shrink:0;margin-top:2px;color:#d96b1f;"></i>
                                 <span>
-                                    <strong style="display:block;font-size:14px;">${m.label}</strong>
-                                    <small style="display:block;font-size:12px;opacity:0.8;">${m.sub}</small>
+                                    <strong style="display:block;font-size:14px;color:#1f1714;">${m.label}</strong>
+                                    <small style="display:block;font-size:12px;color:#5c4d45;margin-top:2px;">${m.sub}</small>
                                 </span>
                             </button>`,
                             )
                             .join("")}
                     </div>
-                    <div id="paymentMethodNote" style="margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);font-size:13px;">
+                    <div id="paymentMethodNote" style="margin-top:10px;padding:12px 14px;border-radius:12px;background:#fff7ef;border:1px solid #ebd7c5;color:#2b211c;font-size:13px;">
                         ${this.paymentInfoHtml("QRIS")}
                     </div>
                 </div>
@@ -107,8 +107,8 @@ Pages.donate = {
         <section class="card" style="margin-top:20px;">
             <div class="card-head" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
                 <div>
-                    <h3>Riwayat Pembayaran & Transaksi</h3>
-                    <p style="margin:2px 0 0;font-size:13px;opacity:0.8;">Daftar dukungan yang tercatat beserta bukti transaksi yang dapat diunduh.</p>
+                    <h3>Riwayat Pembayaran &amp; Transaksi</h3>
+                    <p style="margin:2px 0 0;font-size:13px;color:#63534b;">Daftar dukungan yang tercatat beserta bukti transaksi yang dapat diunduh.</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-light" id="btnDownloadCsv">
@@ -133,7 +133,7 @@ Pages.donate = {
                         </tr>
                     </thead>
                     <tbody id="donateHistoryBody">
-                        <tr><td colspan="7" style="text-align:center;opacity:0.75;">Memuat riwayat transaksi...</td></tr>
+                        <tr><td colspan="7" style="text-align:center;color:#63534b;">Memuat riwayat transaksi...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -157,7 +157,7 @@ Pages.donate = {
         const tbody = $("#donateHistoryBody");
         if (!tbody) return;
         if (!this.transactions.length) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;opacity:0.75;">Belum ada transaksi donasi.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#63534b;">Belum ada transaksi donasi.</td></tr>`;
             return;
         }
         tbody.innerHTML = this.transactions
@@ -305,8 +305,8 @@ Pages.donate = {
                 $$("[data-pay-method]").forEach((b) => {
                     const active = b === btn;
                     b.classList.toggle("active", active);
-                    b.style.borderColor = active ? "#f39a58" : "rgba(255,255,255,0.14)";
-                    b.style.background = active ? "rgba(243,154,88,0.14)" : "rgba(255,255,255,0.03)";
+                    b.style.borderColor = active ? "#e67e22" : "#dfd3c8";
+                    b.style.background = active ? "#fff1e3" : "#ffffff";
                 });
                 if ($("#paymentMethodNote")) {
                     $("#paymentMethodNote").innerHTML = this.paymentInfoHtml(this.selectedMethod);
