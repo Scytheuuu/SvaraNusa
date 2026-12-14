@@ -47,7 +47,7 @@ Pages.donate = {
         <div class="grid stats">
             ${stat("heart", "Dukungan terkumpul", '<span id="donateTotal">Rp0</span>', "Total dukungan dari database")}
             ${stat("users", "Pendukung", '<span id="donateCount">0</span>', "Kontributor komunitas")}
-            ${stat("target", "Target kampanye", '<span id="donatePct">0%</span>', "Dari target Rp5.000.000")}
+            ${stat("target", "Target per bulan", '<span id="donatePct">0%</span>', "Dari target Rp100.000.000")}
         </div>
 
         <section class="card">
@@ -320,7 +320,7 @@ Pages.donate = {
     },
 
     mount() {
-        const target = 5000000;
+        const target = 100000000;
         this.selectedMethod = "QRIS";
 
         const loadStats = async () => {
@@ -333,10 +333,11 @@ Pages.donate = {
                 const res = await fetch(`api/donate.php?${qs}`);
                 const data = await res.json();
                 if (!data.ok) return;
-                const pct = Math.min(100, Math.round((data.total / target) * 100));
+                const rawPct = Math.min(100, (data.total / target) * 100);
+                const pctText = rawPct.toFixed(1).replace(/\.0$/, "") + "%";
                 $("#donateTotal").textContent = "Rp" + data.total.toLocaleString("id-ID");
                 $("#donateCount").textContent = data.count;
-                $("#donatePct").textContent = pct + "%";
+                $("#donatePct").textContent = pctText;
                 this.transactions = Array.isArray(data.rows) ? data.rows : [];
                 this.renderHistoryRows();
             } catch {
