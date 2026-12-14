@@ -6203,7 +6203,16 @@ body {
     border-color: rgba(240, 184, 92, 0.22) !important;
 }
 
-#app .tnav-item.active,
+#app .tnav-item.active {
+    background: transparent !important;
+    color: #f3c169 !important;
+    font-weight: 700;
+    box-shadow: none !important;
+}
+
+#app .tnav-item.active::after {
+    background: linear-gradient(90deg, #f3c169, #d4832a) !important;
+}
 #app .mobile-bottom-nav .mbn-item.active {
     background: linear-gradient(135deg, #f3c169, #d4832a) !important;
     color: #1c1107 !important;
