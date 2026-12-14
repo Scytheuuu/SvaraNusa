@@ -104,16 +104,35 @@ function renderCourseLesson() {
 }
 
 function openSanggar(id) {
-    let x = sanggarData.find((v) => v.id === id);
+    let x = sanggarData.find((v) => String(v.id) === String(id));
     if (!x) return;
+
+    const fullAddress = x.address || x.alamat || `${x.name}, ${x.location}`;
+    const rawPhone = String(x.phone || x.kontak || "0812-3456-7890").trim();
+    const digitsOnly = rawPhone.replace(/\D/g, "");
+    const waNumber = digitsOnly.startsWith("0") ? "62" + digitsOnly.slice(1) : digitsOnly;
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${fullAddress}, ${x.location}`)}`;
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo pengelola ${x.name}, saya tertarik untuk belajar langsung (offline) di sanggar.`)}`;
+
     let d = ensureLearningDialog();
     $("#learningDialogBody").innerHTML =
         `<div class="sanggar-detail-hero"><div class="sanggar-detail-icon"><i data-lucide="${x.icon}"></i></div><span class="eyebrow">${x.type}</span><h2>${x.name}</h2><p>${x.location} · ${x.focus}</p></div>` +
         `<div class="sanggar-detail-body"><div class="sanggar-maestro"><i data-lucide="award"></i><div><small>Pengajar / maestro</small><strong>${x.maestro}</strong></div></div>` +
         `<h3>Tentang komunitas</h3><p>${x.about}</p>` +
-        `<h3>Kegiatan dan program</h3><ul>${x.programs.map((v) => `<li>${v}</li>`).join("")}</ul>` +
-        `<div class="lesson-tip"><i data-lucide="book-open"></i><span><strong>Belajar bersama komunitas</strong><br>Materi pengantar tersedia di ruang Belajar SvaraNusa. Untuk latihan langsung, hubungi komunitas melalui pengelola sanggar setempat.</span></div>` +
-        `<button class="btn btn-primary" id="openSanggarCourse">Buka kelas terkait <i data-lucide="arrow-right"></i></button></div>`;
+        `<h3>Kegiatan dan program</h3><ul>${(x.programs || []).map((v) => `<li>${v}</li>`).join("")}</ul>` +
+        `<div style="margin:14px 0;padding:14px 16px;border-radius:14px;border:1px solid #eadfce;background:#fff8f0;">` +
+            `<strong style="display:flex;align-items:center;gap:8px;font-size:14px;color:#231914;margin-bottom:8px;"><i data-lucide="map-pin" style="width:17px;height:17px;color:#d48a29;"></i> Informasi Belajar Langsung (Offline)</strong>` +
+            `<div style="display:grid;gap:6px;font-size:13.5px;color:#4a3d36;">` +
+                `<div><strong>Lokasi / Alamat:</strong> ${fullAddress} (<a href="${mapsUrl}" target="_blank" rel="noopener" style="color:#c47415;font-weight:600;text-decoration:underline;">Buka di Google Maps</a>)</div>` +
+                `<div><strong>Kontak / WhatsApp:</strong> <a href="tel:${digitsOnly}" style="color:#231914;font-weight:600;">${rawPhone}</a></div>` +
+                `<div><strong>Jadwal / Kegiatan:</strong> ${x.activity || "Hubungi pengelola untuk jadwal latihan tatap muka"}</div>` +
+            `</div>` +
+        `</div>` +
+        `<div class="lesson-tip"><i data-lucide="book-open"></i><span><strong>Belajar online &amp; offline</strong><br>Materi pengantar tersedia di ruang Belajar SvaraNusa. Untuk latihan langsung bersama maestro, hubungi nomor pengelola di atas.</span></div>` +
+        `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">` +
+            `<button class="btn btn-primary" id="openSanggarCourse">Buka kelas terkait <i data-lucide="arrow-right"></i></button>` +
+            `<a class="btn btn-light" href="${waUrl}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> Hubungi via WhatsApp</a>` +
+        `</div></div>`;
     d.showModal();
     $("#openSanggarCourse").onclick = () => {
         d.close();

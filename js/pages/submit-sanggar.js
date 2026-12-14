@@ -32,6 +32,14 @@ Pages.submitSanggar = {
                     <input id="sgLocation" required placeholder="Contoh: Bandung, Jawa Barat">
                 </div>
                 <div class="field">
+                    <label>Nomor telepon / WhatsApp</label>
+                    <input id="sgContact" type="tel" required placeholder="Contoh: 081234567890">
+                </div>
+                <div class="field full">
+                    <label>Alamat lengkap sanggar (untuk belajar offline)</label>
+                    <input id="sgAddress" required placeholder="Contoh: Jl. Braga No. 45, Kec. Sumur Bandung, Kota Bandung">
+                </div>
+                <div class="field">
                     <label>Fokus seni / budaya</label>
                     <input id="sgFocus" required placeholder="Contoh: Tari Jaipong / Batik Tulis">
                 </div>
@@ -39,9 +47,9 @@ Pages.submitSanggar = {
                     <label>Nama pengajar / maestro</label>
                     <input id="sgMaestro" required placeholder="Contoh: Ki Darmawan / Ibu Sari">
                 </div>
-                <div class="field">
-                    <label>Kegiatan utama</label>
-                    <input id="sgActivity" required placeholder="Contoh: Latihan rutin &amp; lokakarya akhir pekan">
+                <div class="field full">
+                    <label>Kegiatan utama &amp; jadwal latihan</label>
+                    <input id="sgActivity" required placeholder="Contoh: Latihan rutin &amp; lokakarya akhir pekan (Sabtu 09.00 WIB)">
                 </div>
                 <div class="field full">
                     <label>Tentang komunitas</label>
@@ -64,14 +72,18 @@ Pages.submitSanggar = {
         form.onsubmit = async (e) => {
             e.preventDefault();
             try {
+                const userId =
+                    Number(localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id")) || null;
                 const res = await fetch("api/sanggar.php", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        user_id: Number(sessionStorage.getItem("nl_user_id")) || null,
+                        user_id: userId,
                         nama_sanggar: $("#sgName").value.trim(),
                         jenis: $("#sgType").value,
                         lokasi: $("#sgLocation").value.trim(),
+                        alamat: $("#sgAddress").value.trim(),
+                        kontak: $("#sgContact").value.trim(),
                         fokus_budaya: $("#sgFocus").value.trim(),
                         maestro: $("#sgMaestro").value.trim(),
                         kegiatan: $("#sgActivity").value.trim(),

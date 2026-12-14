@@ -24,6 +24,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nama = trim($data["nama_sanggar"] ?? "");
     $jenis = trim($data["jenis"] ?? "");
     $lokasi = trim($data["lokasi"] ?? "");
+    $alamat = trim($data["alamat"] ?? "");
+    $kontak = trim($data["kontak"] ?? "");
     $fokus = trim($data["fokus_budaya"] ?? "");
     $maestro = trim($data["maestro"] ?? "");
     $kegiatan = trim($data["kegiatan"] ?? "");
@@ -37,10 +39,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $stmt = $pdo->prepare(
-        "INSERT INTO sanggar (user_id, nama_sanggar, jenis, lokasi, fokus_budaya, maestro, kegiatan, tentang, program)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO sanggar (user_id, nama_sanggar, jenis, lokasi, alamat, kontak, fokus_budaya, maestro, kegiatan, tentang, program)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
-    $stmt->execute([$userId, $nama, $jenis, $lokasi, $fokus, $maestro, $kegiatan, $tentang, $program]);
+    $stmt->execute([$userId, $nama, $jenis, $lokasi, $alamat, $kontak, $fokus, $maestro, $kegiatan, $tentang, $program]);
 
     echo json_encode(["ok" => true, "message" => "Pendaftaran sanggar/komunitas berhasil dikirim dan menunggu verifikasi."]);
     exit;
