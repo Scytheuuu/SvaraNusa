@@ -114,15 +114,15 @@ function renderCourseLesson() {
     let extraPanelHtml = "";
     if (activeLessonTab === "notes") {
         extraPanelHtml = `
-            <div style="margin-top:14px;padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
-                <strong style="display:block;font-size:13.5px;color:#1f1714;margin-bottom:6px;">Catatan Saya — Materi ${activeLesson + 1}</strong>
+            <div style="margin-top:16px;padding:16px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                <strong style="display:block;font-size:13.5px;color:#1f1714;margin-bottom:8px;">Catatan Saya — Materi ${activeLesson + 1}</strong>
                 <textarea id="lessonNoteInput" rows="3" placeholder="Tulis catatan belajar Anda di sini (tersimpan otomatis)..."
                     style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #dfd3c8;background:#fff;color:#1f1714;font-family:inherit;font-size:13.5px;">${savedNote.replace(/</g, "&lt;")}</textarea>
             </div>`;
     } else if (activeLessonTab === "discussion") {
         extraPanelHtml = `
-            <div style="margin-top:14px;padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
-                <strong style="display:block;font-size:13.5px;color:#1f1714;margin-bottom:8px;">Diskusi Kelas (${discussions.length})</strong>
+            <div style="margin-top:16px;padding:16px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                <strong style="display:block;font-size:13.5px;color:#1f1714;margin-bottom:10px;">Diskusi Kelas (${discussions.length})</strong>
                 <div style="max-height:150px;overflow-y:auto;display:grid;gap:8px;margin-bottom:10px;">
                     ${
                         discussions.length
@@ -146,109 +146,111 @@ function renderCourseLesson() {
             </div>`;
     } else {
         extraPanelHtml = `
-            <div class="lesson-tip" style="margin-top:14px;">
+            <div class="lesson-tip" style="margin-top:16px;">
                 <i data-lucide="lightbulb"></i>
                 <span><strong>Tips belajar</strong><br>Baca materi dengan saksama, lalu praktikkan secara bertahap. Jika belajar teknik yang membutuhkan alat, utamakan keselamatan dan pendampingan maestro.</span>
             </div>`;
     }
 
     const videoBoxHtml = videoUrl
-        ? `<div style="border-radius:14px;overflow:hidden;background:#160c09;aspect-ratio:16/9;margin-bottom:14px;">
+        ? `<div style="border-radius:14px;overflow:hidden;background:#160c09;aspect-ratio:16/9;margin-bottom:16px;">
                 <iframe src="${videoUrl}" title="${m[0]}" style="width:100%;height:100%;border:0;" allowfullscreen></iframe>
            </div>`
-        : `<div style="border-radius:14px;background:linear-gradient(135deg,#231510 0%,#3a2117 100%);color:#fff;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;margin-bottom:14px;border:1px solid rgba(240,184,92,0.28);">
+        : `<div style="border-radius:14px;background:linear-gradient(135deg,#231510 0%,#3a2117 100%);color:#fff;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;margin-bottom:16px;border:1px solid rgba(240,184,92,0.28);">
                 <div style="width:54px;height:54px;border-radius:50%;background:rgba(240,184,92,0.18);display:grid;place-items:center;margin-bottom:10px;color:#f3c169;">
                     <i data-lucide="play-circle" style="width:28px;height:28px;"></i>
                 </div>
                 <strong style="font-size:16px;margin-bottom:4px;">Pemutar Video Pembelajaran</strong>
                 <span style="font-size:12.5px;opacity:0.8;max-width:340px;">${m[0]} · Tonton referensi praktik atau pelajari panduan materi di bawah ini.</span>
                 <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(activeCourse.title + " " + m[0])}" target="_blank" rel="noopener"
-                    class="btn btn-primary" style="margin-top:12px;padding:7px 14px;font-size:12.5px;">
+                    class="btn btn-primary" style="margin-top:12px;padding:8px 16px;font-size:12.5px;">
                     Tonton Video Referensi <i data-lucide="external-link"></i>
                 </a>
            </div>`;
 
     $("#learningDialogBody").innerHTML = `
-        <div style="padding:4px 44px 12px 4px;font-size:12.5px;color:#6c5a50;">
-            Belajar / ${activeCourse.title} / <strong style="color:#1f1714;">Materi ${activeLesson + 1}</strong>
-        </div>
-
-        <div style="display:grid;grid-template-columns:${isMobile ? "1fr" : "minmax(0,1.65fr) minmax(270px,1fr)"};gap:18px;align-items:start;padding:0 4px;">
-            <div>
-                ${videoBoxHtml}
-                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">
-                    <span class="eyebrow">MATERI ${activeLesson + 1} DARI ${total}</span>
-                    <span class="learn-level">${activeCourse.level}</span>
-                </div>
-                <h2 style="margin:0 0 8px;font-size:21px;">${m[0]}</h2>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-                    <span style="font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #dfd3c8;background:#fff;color:#4a3d36;">10–15 menit</span>
-                    <span style="font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #dfd3c8;background:#fff;color:#4a3d36;">Pengajar: ${instructor}</span>
-                </div>
-                <p style="margin:0 0 14px;line-height:1.65;color:#3d302a;">${m[1]}</p>
-
-                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #eadfce;">
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                        <button type="button" class="btn btn-light" id="btnLessonPdf" style="padding:7px 12px;font-size:12.5px;">
-                            <i data-lucide="file-text"></i> Materi PDF
-                        </button>
-                        <button type="button" class="btn ${activeLessonTab === "discussion" ? "btn-primary" : "btn-light"}" id="btnLessonDisc" style="padding:7px 12px;font-size:12.5px;">
-                            <i data-lucide="message-square"></i> Diskusi (${discussions.length})
-                        </button>
-                        <button type="button" class="btn ${activeLessonTab === "notes" ? "btn-primary" : "btn-light"}" id="btnLessonNotes" style="padding:7px 12px;font-size:12.5px;">
-                            <i data-lucide="notebook-pen"></i> Catatan saya
-                        </button>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                        <button class="btn btn-light" data-prev-lesson ${activeLesson === 0 ? "disabled" : ""} style="padding:8px 14px;">Sebelumnya</button>
-                        <button class="btn btn-primary" data-complete-lesson style="padding:8px 14px;">
-                            ${done.includes(activeLesson) ? "Sudah selesai ✓" : "Tandai selesai, lanjut"} <i data-lucide="check"></i>
-                        </button>
-                    </div>
-                </div>
-                ${extraPanelHtml}
+        <div style="padding:${isMobile ? "18px 16px 22px" : "24px 28px 28px"};">
+            <div style="padding-right:44px;margin-bottom:16px;font-size:13px;color:#6c5a50;">
+                Belajar / ${activeCourse.title} / <strong style="color:#1f1714;">Materi ${activeLesson + 1}</strong>
             </div>
 
-            <aside style="display:grid;gap:12px;">
-                <div style="padding:14px 16px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                        <strong style="font-size:14px;color:#1f1714;">Progres kelas</strong>
-                        <strong style="font-size:13.5px;color:#b86c14;">${pct}%</strong>
+            <div style="display:grid;grid-template-columns:${isMobile ? "1fr" : "minmax(0,1.65fr) minmax(280px,1fr)"};gap:22px;align-items:start;">
+                <div>
+                    ${videoBoxHtml}
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+                        <span class="eyebrow">MATERI ${activeLesson + 1} DARI ${total}</span>
+                        <span class="learn-level">${activeCourse.level}</span>
                     </div>
-                    <div style="font-size:12.5px;color:#5c4d45;margin-bottom:8px;">${done.length} dari ${total} materi selesai</div>
-                    <div class="lesson-progress" style="margin:0;"><span style="width:${pct}%"></span></div>
+                    <h2 style="margin:0 0 10px;font-size:22px;">${m[0]}</h2>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                        <span style="font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid #dfd3c8;background:#fff;color:#4a3d36;">10–15 menit</span>
+                        <span style="font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid #dfd3c8;background:#fff;color:#4a3d36;">Pengajar: ${instructor}</span>
+                    </div>
+                    <p style="margin:0 0 16px;line-height:1.68;color:#3d302a;">${m[1]}</p>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid #eadfce;">
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <button type="button" class="btn btn-light" id="btnLessonPdf" style="padding:8px 13px;font-size:12.5px;">
+                                <i data-lucide="file-text"></i> Materi PDF
+                            </button>
+                            <button type="button" class="btn ${activeLessonTab === "discussion" ? "btn-primary" : "btn-light"}" id="btnLessonDisc" style="padding:8px 13px;font-size:12.5px;">
+                                <i data-lucide="message-square"></i> Diskusi (${discussions.length})
+                            </button>
+                            <button type="button" class="btn ${activeLessonTab === "notes" ? "btn-primary" : "btn-light"}" id="btnLessonNotes" style="padding:8px 13px;font-size:12.5px;">
+                                <i data-lucide="notebook-pen"></i> Catatan saya
+                            </button>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <button class="btn btn-light" data-prev-lesson ${activeLesson === 0 ? "disabled" : ""} style="padding:8px 14px;">Sebelumnya</button>
+                            <button class="btn btn-primary" data-complete-lesson style="padding:8px 16px;">
+                                ${done.includes(activeLesson) ? "Sudah selesai" : "Tandai selesai, lanjut"} <i data-lucide="check"></i>
+                            </button>
+                        </div>
+                    </div>
+                    ${extraPanelHtml}
                 </div>
 
-                <div style="padding:14px 16px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
-                    <strong style="display:block;font-size:14px;color:#1f1714;margin-bottom:10px;">Daftar materi</strong>
-                    <div class="lesson-list" style="display:grid;gap:6px;max-height:260px;overflow-y:auto;">
-                        ${activeCourse.modules
-                            .map((x, i) => {
-                                const isDone = done.includes(i);
-                                const isCurrent = i === activeLesson;
-                                const statusText = isCurrent ? "Sedang" : isDone ? "Selesai" : "Belum";
-                                return `<button type="button" class="lesson-nav ${isCurrent ? "active" : ""} ${isDone ? "completed" : ""}" data-lesson="${i}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;">
-                                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                                        <span style="flex-shrink:0;">${isDone ? "✓" : String(i + 1).padStart(2, "0")}</span>
-                                        <div style="font-size:13px;font-weight:600;line-height:1.35;color:inherit;word-break:break-word;">${x[0]}</div>
-                                    </div>
-                                    <small style="font-size:11px;opacity:0.78;flex-shrink:0;">${statusText}</small>
-                                </button>`;
-                            })
-                            .join("")}
+                <aside style="display:grid;gap:14px;">
+                    <div style="padding:16px 18px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <strong style="font-size:14px;color:#1f1714;">Progres kelas</strong>
+                            <strong style="font-size:13.5px;color:#b86c14;">${pct}%</strong>
+                        </div>
+                        <div style="font-size:12.5px;color:#5c4d45;margin-bottom:10px;">${done.length} dari ${total} materi selesai</div>
+                        <div class="lesson-progress" style="margin:0;"><span style="width:${pct}%"></span></div>
                     </div>
-                </div>
 
-                <div style="padding:14px 16px;border-radius:14px;border:1px solid ${isCompletedAll ? "#d48a29" : "#e6d9cd"};background:${isCompletedAll ? "#fff8eb" : "#fffcf7"};">
-                    <strong style="display:flex;align-items:center;gap:6px;font-size:14px;color:#1f1714;margin-bottom:4px;">
-                        <i data-lucide="award" style="width:16px;height:16px;color:#d48a29;"></i> Sertifikat Digital
-                    </strong>
-                    <p style="margin:0 0 ${isCompletedAll ? "10px" : "0"};font-size:12.5px;color:#5c4d45;line-height:1.5;">
-                        ${isCompletedAll ? "Selamat! Anda telah menyelesaikan semua materi kelas ini." : "Selesaikan semua materi untuk membuka sertifikat digital."}
-                    </p>
-                    ${isCompletedAll ? `<button type="button" class="btn btn-primary" id="btnPrintCert" style="width:100%;justify-content:center;padding:8px 12px;font-size:13px;"><i data-lucide="download"></i> Unduh / Cetak Sertifikat</button>` : ""}
-                </div>
-            </aside>
+                    <div style="padding:16px 18px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
+                        <strong style="display:block;font-size:14px;color:#1f1714;margin-bottom:10px;">Daftar materi</strong>
+                        <div class="lesson-list" style="display:grid;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px;">
+                            ${activeCourse.modules
+                                .map((x, i) => {
+                                    const isDone = done.includes(i);
+                                    const isCurrent = i === activeLesson;
+                                    const statusText = isCurrent ? "Sedang" : isDone ? "Selesai" : "Belum";
+                                    return `<button type="button" class="lesson-nav ${isCurrent ? "active" : ""} ${isDone ? "completed" : ""}" data-lesson="${i}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;">
+                                        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                                            <span style="flex-shrink:0;">${isDone ? "✓" : String(i + 1).padStart(2, "0")}</span>
+                                            <div style="font-size:13px;font-weight:600;line-height:1.35;color:inherit;word-break:break-word;">${x[0]}</div>
+                                        </div>
+                                        <small style="font-size:11px;opacity:0.78;flex-shrink:0;">${statusText}</small>
+                                    </button>`;
+                                })
+                                .join("")}
+                        </div>
+                    </div>
+
+                    <div style="padding:16px 18px;border-radius:14px;border:1px solid ${isCompletedAll ? "#d48a29" : "#e6d9cd"};background:${isCompletedAll ? "#fff8eb" : "#fffcf7"};">
+                        <strong style="display:flex;align-items:center;gap:6px;font-size:14px;color:#1f1714;margin-bottom:6px;">
+                            <i data-lucide="award" style="width:16px;height:16px;color:#d48a29;"></i> Sertifikat Digital
+                        </strong>
+                        <p style="margin:0 0 ${isCompletedAll ? "12px" : "0"};font-size:12.5px;color:#5c4d45;line-height:1.55;">
+                            ${isCompletedAll ? "Selamat! Anda telah menyelesaikan semua materi kelas ini." : "Selesaikan semua materi untuk membuka sertifikat digital."}
+                        </p>
+                        ${isCompletedAll ? `<button type="button" class="btn btn-primary" id="btnPrintCert" style="width:100%;justify-content:center;padding:9px 14px;font-size:13px;"><i data-lucide="download"></i> Unduh / Cetak Sertifikat</button>` : ""}
+                    </div>
+                </aside>
+            </div>
         </div>
     `;
 
