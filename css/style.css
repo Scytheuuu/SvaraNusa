@@ -6192,3 +6192,53 @@ body:has(#auth:not(.hidden)) {
         opacity: 0.3;
     }
 }
+/* ===== PENYELARASAN WARNA SETELAH LOGIN (#app) ===== */
+body {
+    background: #f6efe6;
+}
+
+#app .topbar,
+#app .site-footer {
+    background: linear-gradient(135deg, #160c09 0%, #26120c 100%) !important;
+    border-color: rgba(240, 184, 92, 0.22) !important;
+}
+
+#app .tnav-item.active,
+#app .mobile-bottom-nav .mbn-item.active {
+    background: linear-gradient(135deg, #f3c169, #d4832a) !important;
+    color: #1c1107 !important;
+    font-weight: 700;
+}
+
+#app .welcome {
+    background:
+        radial-gradient(circle at 85% 25%, rgba(176, 78, 32, 0.42), transparent 55%),
+        linear-gradient(135deg, #180d09 0%, #2d160e 100%) !important;
+    border: 1px solid rgba(240, 184, 92, 0.28) !important;
+}
+
+#app .welcome .eyebrow {
+    color: #f3c169 !important;
+}
+
+#app .btn-primary {
+    background: linear-gradient(135deg, #f3c169 0%, #d4832a 100%) !important;
+    color: #1c1107 !important;
+    font-weight: 700;
+    border: none !important;
+    box-shadow: 0 8px 20px rgba(212, 131, 42, 0.25);
+}
+
+#app .btn-primary:hover {
+    filter: brightness(1.06);
+}
+
+#app .card {
+    background: #fffcf7;
+    border-color: #eadfce;
+}
+
+#app .tag,
+#app .eyebrow {
+    color: #b86c14;
+}
