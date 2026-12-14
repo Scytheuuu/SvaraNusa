@@ -23,6 +23,9 @@ Pages.donate = {
 
     render() {
         const defaultName = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "";
+        const role = (localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user").toLowerCase();
+        const isAdmin = role === "admin" || role === "pemilik";
+
         const methods = [
             { id: "QRIS", label: "QRIS", sub: "Scan semua e-wallet & bank", icon: "qr-code" },
             { id: "Kartu Kredit", label: "Kartu Kredit", sub: "Visa / Mastercard / JCB", icon: "credit-card" },
@@ -108,7 +111,9 @@ Pages.donate = {
             <div class="card-head" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
                 <div>
                     <h3>Riwayat Pembayaran &amp; Transaksi</h3>
-                    <p style="margin:2px 0 0;font-size:13px;color:#63534b;">Daftar dukungan yang tercatat beserta bukti transaksi yang dapat diunduh.</p>
+                    <p style="margin:2px 0 0;font-size:13px;color:#63534b;">
+                        ${isAdmin ? "Menampilkan seluruh riwayat transaksi donasi dari semua pengguna." : "Menampilkan riwayat transaksi donasi khusus akun Anda."}
+                    </p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-light" id="btnDownloadCsv">
@@ -157,7 +162,7 @@ Pages.donate = {
         const tbody = $("#donateHistoryBody");
         if (!tbody) return;
         if (!this.transactions.length) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#63534b;">Belum ada transaksi donasi.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#63534b;">Belum ada riwayat transaksi untuk akun ini.</td></tr>`;
             return;
         }
         tbody.innerHTML = this.transactions
@@ -284,7 +289,12 @@ Pages.donate = {
 
         const loadStats = async () => {
             try {
-                const res = await fetch("api/donate.php");
+                const userId = localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "";
+                const role = (localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user").toLowerCase();
+                const nama = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "";
+                const qs = new URLSearchParams({ user_id: userId, role, nama }).toString();
+
+                const res = await fetch(`api/donate.php?${qs}`);
                 const data = await res.json();
                 if (!data.ok) return;
                 const pct = Math.min(100, Math.round((data.total / target) * 100));

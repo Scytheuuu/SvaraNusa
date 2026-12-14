@@ -3,7 +3,13 @@ require_once "db.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $sum = $pdo->query("SELECT COALESCE(SUM(nominal), 0) AS total, COUNT(*) AS count FROM donasi")->fetch();
-    $rows = $pdo->query("
+
+    $userId = isset($_GET["user_id"]) && $_GET["user_id"] !== "" ? (int)$_GET["user_id"] : 0;
+    $role = strtolower(trim((string)($_GET["role"] ?? "user")));
+    $nama = trim((string)($_GET["nama"] ?? ""));
+    $isAdmin = in_array($role, ["admin", "pemilik"], true);
+
+    $selectCols = "
         SELECT
             id,
             user_id,
@@ -15,9 +21,21 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
             COALESCE(NULLIF(status_pembayaran, ''), 'Berhasil') AS status_pembayaran,
             created_at
         FROM donasi
-        ORDER BY id DESC
-        LIMIT 100
-    ")->fetchAll();
+    ";
+
+    if ($isAdmin) {
+        $rows = $pdo->query("$selectCols ORDER BY id DESC LIMIT 100")->fetchAll();
+    } elseif ($userId > 0) {
+        $stmt = $pdo->prepare("$selectCols WHERE user_id = ? ORDER BY id DESC LIMIT 100");
+        $stmt->execute([$userId]);
+        $rows = $stmt->fetchAll();
+    } elseif ($nama !== "") {
+        $stmt = $pdo->prepare("$selectCols WHERE user_id IS NULL AND LOWER(nama_pendukung) = LOWER(?) ORDER BY id DESC LIMIT 100");
+        $stmt->execute([$nama]);
+        $rows = $stmt->fetchAll();
+    } else {
+        $rows = [];
+    }
 
     echo json_encode([
         "ok" => true,
