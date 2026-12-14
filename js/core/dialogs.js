@@ -4,7 +4,8 @@
 // ==============================================================
 
 let activeCourse = null,
-    activeLesson = 0;
+    activeLesson = 0,
+    activeLessonTab = "tips";
 
 function ensureLearningDialog() {
     let d = $("#learningDialog");
@@ -32,47 +33,231 @@ function openCourse(id) {
     let done = JSON.parse(localStorage.getItem("nl_course_" + id) || "[]");
     activeLesson = activeCourse.modules.findIndex((m, i) => !done.includes(i));
     if (activeLesson < 0) activeLesson = 0;
+    activeLessonTab = "tips";
     renderCourseLesson();
     let d = ensureLearningDialog();
     d.showModal();
     icons();
 }
 
+function printLessonPdf(course, lessonIdx) {
+    const m = course.modules[lessonIdx];
+    if (!m) return;
+    const win = window.open("", "_blank", "width=760,height=700");
+    if (!win) {
+        toast("Izinkan pop-up browser untuk mengunduh materi PDF.");
+        return;
+    }
+    win.document.write(`<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>${m[0]} — SvaraNusa</title>
+        <style>body{font-family:Arial,sans-serif;padding:36px;color:#1f1714;line-height:1.65;max-width:720px;margin:auto}h1{margin:6px 0 10px;font-size:24px}.meta{color:#6c5a50;font-size:13px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #e5d8ce}</style>
+        </head><body>
+        <div style="font-size:12px;font-weight:700;color:#b86c14;letter-spacing:.08em;">MATERI PEMBELAJARAN SVARANUSA</div>
+        <h1>${m[0]}</h1>
+        <div class="meta">${course.title} · ${course.category} · Materi ${lessonIdx + 1} dari ${course.modules.length}</div>
+        <p>${m[1]}</p>
+        <script>window.onload=()=>{window.print();}<\/script></body></html>`);
+    win.document.close();
+}
+
+function printCourseCertificate(course) {
+    const studentName = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "Peserta SvaraNusa";
+    const dateStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    const win = window.open("", "_blank", "width=920,height=660");
+    if (!win) {
+        toast("Izinkan pop-up browser untuk mencetak sertifikat.");
+        return;
+    }
+    win.document.write(`<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>Sertifikat — ${course.title}</title>
+        <style>
+            body{font-family:Georgia,serif;background:#faf7f2;margin:0;padding:32px;color:#231914}
+            .cert{border:8px double #d48a29;background:#fffcf7;padding:48px 40px;text-align:center;max-width:780px;margin:auto;border-radius:12px}
+            .eyebrow{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.18em;color:#b86c14;font-weight:700}
+            h1{font-size:36px;margin:10px 0 8px}
+            .name{font-size:30px;color:#b86c14;border-bottom:2px solid #eadfce;display:inline-block;padding:6px 28px;margin:14px 0}
+            .course{font-size:20px;font-weight:700;margin:8px 0 18px}
+            .foot{display:flex;justify-content:space-between;margin-top:42px;font-family:Arial,sans-serif;font-size:13px;color:#5c4d45}
+        </style></head><body>
+        <div class="cert">
+            <div class="eyebrow">SVARANUSA · RUANG BUDAYA INDONESIA</div>
+            <h1>Sertifikat Penyelesaian</h1>
+            <p>Diberikan dengan bangga kepada:</p>
+            <div class="name">${studentName}</div>
+            <p>Telah menyelesaikan seluruh materi (${course.modules.length} modul) pada kelas:</p>
+            <div class="course">${course.title}</div>
+            <p style="font-size:14px;color:#6c5a50;">Kategori: ${course.category} · Tingkat: ${course.level}</p>
+            <div class="foot">
+                <span>Diterbitkan pada ${dateStr}</span>
+                <span><strong>Tim Kurator SvaraNusa</strong></span>
+            </div>
+        </div>
+        <script>window.onload=()=>{window.print();}<\/script></body></html>`);
+    win.document.close();
+}
+
 function renderCourseLesson() {
-    let d = ensureLearningDialog(),
-        done = JSON.parse(localStorage.getItem("nl_course_" + activeCourse.id) || "[]"),
-        m = activeCourse.modules[activeLesson],
-        pct = Math.round((done.length / activeCourse.modules.length) * 100);
+    ensureLearningDialog();
+    const uid = localStorage.getItem("nl_user_id") || sessionStorage.getItem("nl_user_id") || "guest";
+    const done = JSON.parse(localStorage.getItem("nl_course_" + activeCourse.id) || "[]");
+    const m = activeCourse.modules[activeLesson];
+    const total = activeCourse.modules.length;
+    const pct = Math.round((done.length / total) * 100);
+    const isCompletedAll = done.length >= total;
 
-    $("#learningDialogBody").innerHTML =
-        `<div class="lesson-topline"><span class="eyebrow">RUANG PEMBELAJARAN</span><span class="learn-level">${activeCourse.level}</span></div>` +
-        `<h2>${activeCourse.title}</h2>` +
-        `<p class="lesson-sub">${activeCourse.category} · Materi ${activeLesson + 1} dari ${activeCourse.modules.length}</p>` +
-        `<div class="lesson-progress"><span style="width:${pct}%"></span></div>` +
-        `<div class="lesson-layout">` +
-        `<aside class="lesson-list"><strong>Daftar materi</strong>${activeCourse.modules
-            .map(
-                (x, i) =>
-                    `<button class="lesson-nav ${i === activeLesson ? "active" : ""} ${done.includes(i) ? "completed" : ""}" data-lesson="${i}"><span>${done.includes(i) ? "✓" : String(i + 1).padStart(2, "0")}</span>${x[0]}</button>`,
-            )
-            .join("")}</aside>` +
-        `<article class="lesson-content"><span class="eyebrow">MATERI PEMBELAJARAN</span><h3>${m[0]}</h3><p>${m[1]}</p>` +
-        `<div class="lesson-tip"><i data-lucide="lightbulb"></i><span><strong>Tips belajar</strong><br>Baca materi dengan saksama, lalu praktikkan secara bertahap. Jika belajar teknik yang membutuhkan alat, utamakan keselamatan dan pendampingan maestro.</span></div>` +
-        `<div class="lesson-actions">` +
-        `<button class="btn btn-light" data-prev-lesson ${activeLesson === 0 ? "disabled" : ""}>Sebelumnya</button>` +
-        `<button class="btn btn-primary" data-complete-lesson>${done.includes(activeLesson) ? "Sudah selesai ✓" : "Tandai selesai"} <i data-lucide="check"></i></button>` +
-        `<button class="btn btn-light" data-next-lesson ${activeLesson === activeCourse.modules.length - 1 ? "disabled" : ""}>Berikutnya <i data-lucide="arrow-right"></i></button>` +
-        `</div>` +
-        `<small class="lesson-saved">Progres tersimpan otomatis di browser ini · ${done.length}/${activeCourse.modules.length} materi selesai</small>` +
-        `</article></div>`;
+    const noteKey = `nl_note_${uid}_${activeCourse.id}_${activeLesson}`;
+    const savedNote = localStorage.getItem(noteKey) || "";
+    const discKey = `nl_disc_${activeCourse.id}`;
+    const discussions = JSON.parse(localStorage.getItem(discKey) || "[]");
+    const instructor = activeCourse.instructor || activeCourse.maestro || "Maestro & Kurator SvaraNusa";
+    const videoUrl = m[2] || activeCourse.video || "";
+    const isMobile = window.innerWidth <= 860;
 
-    $$("[data-lesson]").forEach(
-        (b) =>
-            (b.onclick = () => {
-                activeLesson = Number(b.dataset.lesson);
-                renderCourseLesson();
-            }),
-    );
+    let extraPanelHtml = "";
+    if (activeLessonTab === "notes") {
+        extraPanelHtml = `
+            <div style="margin-top:14px;padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                <strong style="display:block;font-size:13.5px;color:#1f1714;margin-bottom:6px;">Catatan Saya — Materi ${activeLesson + 1}</strong>
+                <textarea id="lessonNoteInput" rows="3" placeholder="Tulis catatan belajar Anda di sini (tersimpan otomatis)..."
+                    style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #dfd3c8;background:#fff;color:#1f1714;font-family:inherit;font-size:13.5px;">${savedNote.replace(/</g, "&lt;")}</textarea>
+            </div>`;
+    } else if (activeLessonTab === "discussion") {
+        extraPanelHtml = `
+            <div style="margin-top:14px;padding:14px;border-radius:12px;border:1px solid #e6d9cd;background:#fff8f0;">
+                <strong style="display:block;font-size:13.5px;color:#1f1714;margin-bottom:8px;">Diskusi Kelas (${discussions.length})</strong>
+                <div style="max-height:150px;overflow-y:auto;display:grid;gap:8px;margin-bottom:10px;">
+                    ${
+                        discussions.length
+                            ? discussions
+                                  .map(
+                                      (cm) => `
+                                <div style="padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #eadfce;font-size:13px;color:#1f1714;">
+                                    <strong>${cm.author}</strong> <small style="color:#6c5a50;">· ${cm.time}</small>
+                                    <div style="margin-top:3px;color:#4a3d36;">${cm.text}</div>
+                                </div>`,
+                                  )
+                                  .join("")
+                            : `<p style="margin:0;font-size:13px;color:#6c5a50;">Belum ada diskusi. Jadilah yang pertama bertanya atau berbagi pengalaman.</p>`
+                    }
+                </div>
+                <form id="lessonDiscForm" style="display:flex;gap:8px;">
+                    <input id="lessonDiscInput" required placeholder="Tulis pertanyaan atau komentar..."
+                        style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid #dfd3c8;background:#fff;color:#1f1714;font-size:13.5px;">
+                    <button type="submit" class="btn btn-primary" style="padding:8px 14px;">Kirim</button>
+                </form>
+            </div>`;
+    } else {
+        extraPanelHtml = `
+            <div class="lesson-tip" style="margin-top:14px;">
+                <i data-lucide="lightbulb"></i>
+                <span><strong>Tips belajar</strong><br>Baca materi dengan saksama, lalu praktikkan secara bertahap. Jika belajar teknik yang membutuhkan alat, utamakan keselamatan dan pendampingan maestro.</span>
+            </div>`;
+    }
+
+    const videoBoxHtml = videoUrl
+        ? `<div style="border-radius:14px;overflow:hidden;background:#160c09;aspect-ratio:16/9;margin-bottom:14px;">
+                <iframe src="${videoUrl}" title="${m[0]}" style="width:100%;height:100%;border:0;" allowfullscreen></iframe>
+           </div>`
+        : `<div style="border-radius:14px;background:linear-gradient(135deg,#231510 0%,#3a2117 100%);color:#fff;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;margin-bottom:14px;border:1px solid rgba(240,184,92,0.28);">
+                <div style="width:54px;height:54px;border-radius:50%;background:rgba(240,184,92,0.18);display:grid;place-items:center;margin-bottom:10px;color:#f3c169;">
+                    <i data-lucide="play-circle" style="width:28px;height:28px;"></i>
+                </div>
+                <strong style="font-size:16px;margin-bottom:4px;">Pemutar Video Pembelajaran</strong>
+                <span style="font-size:12.5px;opacity:0.8;max-width:340px;">${m[0]} · Tonton referensi praktik atau pelajari panduan materi di bawah ini.</span>
+                <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(activeCourse.title + " " + m[0])}" target="_blank" rel="noopener"
+                    class="btn btn-primary" style="margin-top:12px;padding:7px 14px;font-size:12.5px;">
+                    Tonton Video Referensi <i data-lucide="external-link"></i>
+                </a>
+           </div>`;
+
+    $("#learningDialogBody").innerHTML = `
+        <div style="font-size:12.5px;color:#6c5a50;margin-bottom:12px;">
+            Belajar / ${activeCourse.title} / <strong style="color:#1f1714;">Materi ${activeLesson + 1}</strong>
+        </div>
+
+        <div style="display:grid;grid-template-columns:${isMobile ? "1fr" : "minmax(0,1.65fr) minmax(260px,1fr)"};gap:18px;align-items:start;">
+            <div>
+                ${videoBoxHtml}
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">
+                    <span class="eyebrow">MATERI ${activeLesson + 1} DARI ${total}</span>
+                    <span class="learn-level">${activeCourse.level}</span>
+                </div>
+                <h2 style="margin:0 0 8px;font-size:21px;">${m[0]}</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                    <span style="font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #dfd3c8;background:#fff;color:#4a3d36;">10–15 menit</span>
+                    <span style="font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #dfd3c8;background:#fff;color:#4a3d36;">Pengajar: ${instructor}</span>
+                </div>
+                <p style="margin:0 0 14px;line-height:1.65;color:#3d302a;">${m[1]}</p>
+
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #eadfce;">
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" class="btn btn-light" id="btnLessonPdf" style="padding:7px 12px;font-size:12.5px;">
+                            <i data-lucide="file-text"></i> Materi PDF
+                        </button>
+                        <button type="button" class="btn ${activeLessonTab === "discussion" ? "btn-primary" : "btn-light"}" id="btnLessonDisc" style="padding:7px 12px;font-size:12.5px;">
+                            <i data-lucide="message-square"></i> Diskusi (${discussions.length})
+                        </button>
+                        <button type="button" class="btn ${activeLessonTab === "notes" ? "btn-primary" : "btn-light"}" id="btnLessonNotes" style="padding:7px 12px;font-size:12.5px;">
+                            <i data-lucide="notebook-pen"></i> Catatan saya
+                        </button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button class="btn btn-light" data-prev-lesson ${activeLesson === 0 ? "disabled" : ""} style="padding:8px 14px;">Sebelumnya</button>
+                        <button class="btn btn-primary" data-complete-lesson style="padding:8px 14px;">
+                            ${done.includes(activeLesson) ? "Sudah selesai ✓" : "Tandai selesai, lanjut"} <i data-lucide="check"></i>
+                        </button>
+                    </div>
+                </div>
+                ${extraPanelHtml}
+            </div>
+
+            <aside style="display:grid;gap:12px;">
+                <div style="padding:14px 16px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <strong style="font-size:14px;color:#1f1714;">Progres kelas</strong>
+                        <strong style="font-size:13.5px;color:#b86c14;">${pct}%</strong>
+                    </div>
+                    <div style="font-size:12.5px;color:#5c4d45;margin-bottom:8px;">${done.length} dari ${total} materi selesai</div>
+                    <div class="lesson-progress" style="margin:0;"><span style="width:${pct}%"></span></div>
+                </div>
+
+                <div style="padding:14px 16px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
+                    <strong style="display:block;font-size:14px;color:#1f1714;margin-bottom:10px;">Daftar materi</strong>
+                    <div class="lesson-list" style="display:grid;gap:6px;max-height:250px;overflow-y:auto;">
+                        ${activeCourse.modules
+                            .map((x, i) => {
+                                const isDone = done.includes(i);
+                                const isCurrent = i === activeLesson;
+                                const statusText = isCurrent ? "Sedang" : isDone ? "Selesai" : "Belum";
+                                return `<button class="lesson-nav ${isCurrent ? "active" : ""} ${isDone ? "completed" : ""}" data-lesson="${i}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;">
+                                    <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                                        <span>${isDone ? "✓" : String(i + 1).padStart(2, "0")}</span>
+                                        <span style="overflow:hidden;text-overflow:ellipsis;">${x[0]}</span>
+                                    </span>
+                                    <small style="font-size:11px;opacity:0.75;flex-shrink:0;">${statusText}</small>
+                                </button>`;
+                            })
+                            .join("")}
+                    </div>
+                </div>
+
+                <div style="padding:14px 16px;border-radius:14px;border:1px solid ${isCompletedAll ? "#d48a29" : "#e6d9cd"};background:${isCompletedAll ? "#fff8eb" : "#fffcf7"};">
+                    <strong style="display:flex;align-items:center;gap:6px;font-size:14px;color:#1f1714;margin-bottom:4px;">
+                        <i data-lucide="award" style="width:16px;height:16px;color:#d48a29;"></i> Sertifikat Digital
+                    </strong>
+                    <p style="margin:0 0 ${isCompletedAll ? "10px" : "0"};font-size:12.5px;color:#5c4d45;line-height:1.5;">
+                        ${isCompletedAll ? "Selamat! Anda telah menyelesaikan semua materi kelas ini." : "Selesaikan semua materi untuk membuka sertifikat digital."}
+                    </p>
+                    ${isCompletedAll ? `<button type="button" class="btn btn-primary" id="btnPrintCert" style="width:100%;justify-content:center;padding:8px 12px;font-size:13px;"><i data-lucide="download"></i> Unduh / Cetak Sertifikat</button>` : ""}
+                </div>
+            </aside>
+        </div>
+    `;
+
+    $$("[data-lesson]").forEach((b) => {
+        b.onclick = () => {
+            activeLesson = Number(b.dataset.lesson);
+            renderCourseLesson();
+        };
+    });
 
     $("[data-prev-lesson]").onclick = () => {
         if (activeLesson > 0) {
@@ -81,24 +266,54 @@ function renderCourseLesson() {
         }
     };
 
-    $("[data-next-lesson]").onclick = () => {
-        if (activeLesson < activeCourse.modules.length - 1) {
-            activeLesson++;
-            renderCourseLesson();
-        }
-    };
-
     $("[data-complete-lesson]").onclick = () => {
         let list = JSON.parse(localStorage.getItem("nl_course_" + activeCourse.id) || "[]");
         if (!list.includes(activeLesson)) list.push(activeLesson);
         localStorage.setItem("nl_course_" + activeCourse.id, JSON.stringify(list));
-        if (activeLesson < activeCourse.modules.length - 1) activeLesson++;
+        if (activeLesson < total - 1) activeLesson++;
         renderCourseLesson();
         if (state.page === "learn" || state.page === "dashboard") render();
-        if (list.length === activeCourse.modules.length) {
-            toast("Selamat! Semua materi kelas telah diselesaikan.");
+        if (list.length === total) {
+            toast("Selamat! Semua materi selesai dan Sertifikat Digital sudah terbuka.");
         }
     };
+
+    if ($("#btnLessonPdf")) $("#btnLessonPdf").onclick = () => printLessonPdf(activeCourse, activeLesson);
+    if ($("#btnLessonDisc")) {
+        $("#btnLessonDisc").onclick = () => {
+            activeLessonTab = activeLessonTab === "discussion" ? "tips" : "discussion";
+            renderCourseLesson();
+        };
+    }
+    if ($("#btnLessonNotes")) {
+        $("#btnLessonNotes").onclick = () => {
+            activeLessonTab = activeLessonTab === "notes" ? "tips" : "notes";
+            renderCourseLesson();
+        };
+    }
+    if ($("#lessonNoteInput")) {
+        $("#lessonNoteInput").oninput = (e) => {
+            localStorage.setItem(noteKey, e.target.value);
+        };
+    }
+    if ($("#lessonDiscForm")) {
+        $("#lessonDiscForm").onsubmit = (e) => {
+            e.preventDefault();
+            const txt = $("#lessonDiscInput").value.trim();
+            if (!txt) return;
+            const author = localStorage.getItem("nl_name") || sessionStorage.getItem("nl_name") || "Pengguna";
+            discussions.unshift({
+                author,
+                text: txt,
+                time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+            });
+            localStorage.setItem(discKey, JSON.stringify(discussions.slice(0, 30)));
+            renderCourseLesson();
+        };
+    }
+    if ($("#btnPrintCert")) {
+        $("#btnPrintCert").onclick = () => printCourseCertificate(activeCourse);
+    }
 
     icons();
 }
