@@ -124,23 +124,8 @@ Pages.donate = {
                     </button>
                 </div>
             </div>
-            <div style="overflow-x:auto;">
-                <table class="data-table" id="donateHistoryTable">
-                    <thead>
-                        <tr>
-                            <th>Kode Transaksi</th>
-                            <th>Pendukung</th>
-                            <th>Metode</th>
-                            <th>Nominal</th>
-                            <th>Status</th>
-                            <th>Tanggal</th>
-                            <th>Bukti</th>
-                        </tr>
-                    </thead>
-                    <tbody id="donateHistoryBody">
-                        <tr><td colspan="7" style="text-align:center;color:#63534b;">Memuat riwayat transaksi...</td></tr>
-                    </tbody>
-                </table>
+            <div id="donateHistoryContainer">
+                <p style="text-align:center;color:#63534b;margin:12px 0;">Memuat riwayat transaksi...</p>
             </div>
         </section>`;
     },
@@ -159,30 +144,81 @@ Pages.donate = {
     },
 
     renderHistoryRows() {
-        const tbody = $("#donateHistoryBody");
-        if (!tbody) return;
+        const container = $("#donateHistoryContainer");
+        if (!container) return;
+
         if (!this.transactions.length) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#63534b;">Belum ada riwayat transaksi untuk akun ini.</td></tr>`;
+            container.innerHTML = `<p style="text-align:center;color:#63534b;margin:12px 0;">Belum ada riwayat transaksi untuk akun ini.</p>`;
             return;
         }
-        tbody.innerHTML = this.transactions
-            .map(
-                (t, idx) => `
-            <tr>
-                <td><code>${t.kode_transaksi || "-"}</code></td>
-                <td><strong>${t.nama_pendukung || "-"}</strong></td>
-                <td>${t.metode_pembayaran || "QRIS"}</td>
-                <td>Rp${Number(t.nominal || 0).toLocaleString("id-ID")}</td>
-                <td><span class="status">${t.status_pembayaran || "Berhasil"}</span></td>
-                <td>${this.formatDate(t.created_at)}</td>
-                <td>
-                    <button type="button" class="btn btn-light" style="padding:5px 10px;font-size:12px;" data-receipt-idx="${idx}">
-                        Bukti
-                    </button>
-                </td>
-            </tr>`,
-            )
-            .join("");
+
+        const isMobile = window.innerWidth <= 768;
+
+        if (isMobile) {
+            container.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    ${this.transactions
+                        .map(
+                            (t, idx) => `
+                        <div style="border:1px solid #e6d9cd;border-radius:12px;padding:12px 14px;background:#fffcf8;color:#1f1714;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                                <code style="font-size:12px;color:#5c4d45;word-break:break-all;">${t.kode_transaksi || "-"}</code>
+                                <span class="status" style="flex-shrink:0;">${t.status_pembayaran || "Berhasil"}</span>
+                            </div>
+                            <div style="font-size:17px;font-weight:700;color:#1f1714;margin-bottom:4px;">
+                                Rp${Number(t.nominal || 0).toLocaleString("id-ID")}
+                            </div>
+                            <div style="font-size:13px;color:#4a3d36;margin-bottom:10px;">
+                                <strong>${t.nama_pendukung || "-"}</strong> · ${t.metode_pembayaran || "QRIS"}
+                            </div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed #e6d9cd;">
+                                <small style="font-size:12px;color:#63534b;">${this.formatDate(t.created_at)}</small>
+                                <button type="button" class="btn btn-light" style="padding:6px 12px;font-size:12px;" data-receipt-idx="${idx}">
+                                    Lihat Bukti
+                                </button>
+                            </div>
+                        </div>`,
+                        )
+                        .join("")}
+                </div>`;
+        } else {
+            container.innerHTML = `
+                <div style="width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;">
+                    <table class="data-table" id="donateHistoryTable" style="width:100%;min-width:680px;">
+                        <thead>
+                            <tr>
+                                <th>Kode Transaksi</th>
+                                <th>Pendukung</th>
+                                <th>Metode</th>
+                                <th>Nominal</th>
+                                <th>Status</th>
+                                <th>Tanggal</th>
+                                <th>Bukti</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${this.transactions
+                                .map(
+                                    (t, idx) => `
+                                <tr>
+                                    <td><code>${t.kode_transaksi || "-"}</code></td>
+                                    <td><strong>${t.nama_pendukung || "-"}</strong></td>
+                                    <td>${t.metode_pembayaran || "QRIS"}</td>
+                                    <td>Rp${Number(t.nominal || 0).toLocaleString("id-ID")}</td>
+                                    <td><span class="status">${t.status_pembayaran || "Berhasil"}</span></td>
+                                    <td>${this.formatDate(t.created_at)}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-light" style="padding:5px 10px;font-size:12px;" data-receipt-idx="${idx}">
+                                            Bukti
+                                        </button>
+                                    </td>
+                                </tr>`,
+                                )
+                                .join("")}
+                        </tbody>
+                    </table>
+                </div>`;
+        }
 
         $$("[data-receipt-idx]").forEach((btn) => {
             btn.onclick = () => {
@@ -308,6 +344,15 @@ Pages.donate = {
             }
         };
         loadStats();
+
+        if (!this._resizeBound) {
+            this._resizeBound = true;
+            window.addEventListener("resize", () => {
+                if (state.page === "donate" && $("#donateHistoryContainer")) {
+                    this.renderHistoryRows();
+                }
+            });
+        }
 
         $$("[data-pay-method]").forEach((btn) => {
             btn.onclick = () => {
