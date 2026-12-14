@@ -169,11 +169,11 @@ function renderCourseLesson() {
            </div>`;
 
     $("#learningDialogBody").innerHTML = `
-        <div style="font-size:12.5px;color:#6c5a50;margin-bottom:12px;">
+        <div style="padding:4px 44px 12px 4px;font-size:12.5px;color:#6c5a50;">
             Belajar / ${activeCourse.title} / <strong style="color:#1f1714;">Materi ${activeLesson + 1}</strong>
         </div>
 
-        <div style="display:grid;grid-template-columns:${isMobile ? "1fr" : "minmax(0,1.65fr) minmax(260px,1fr)"};gap:18px;align-items:start;">
+        <div style="display:grid;grid-template-columns:${isMobile ? "1fr" : "minmax(0,1.65fr) minmax(270px,1fr)"};gap:18px;align-items:start;padding:0 4px;">
             <div>
                 ${videoBoxHtml}
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">
@@ -221,18 +221,18 @@ function renderCourseLesson() {
 
                 <div style="padding:14px 16px;border-radius:14px;border:1px solid #e6d9cd;background:#fffcf7;">
                     <strong style="display:block;font-size:14px;color:#1f1714;margin-bottom:10px;">Daftar materi</strong>
-                    <div class="lesson-list" style="display:grid;gap:6px;max-height:250px;overflow-y:auto;">
+                    <div class="lesson-list" style="display:grid;gap:6px;max-height:260px;overflow-y:auto;">
                         ${activeCourse.modules
                             .map((x, i) => {
                                 const isDone = done.includes(i);
                                 const isCurrent = i === activeLesson;
                                 const statusText = isCurrent ? "Sedang" : isDone ? "Selesai" : "Belum";
-                                return `<button class="lesson-nav ${isCurrent ? "active" : ""} ${isDone ? "completed" : ""}" data-lesson="${i}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;">
-                                    <span style="display:flex;align-items:center;gap:8px;min-width:0;">
-                                        <span>${isDone ? "✓" : String(i + 1).padStart(2, "0")}</span>
-                                        <span style="overflow:hidden;text-overflow:ellipsis;">${x[0]}</span>
-                                    </span>
-                                    <small style="font-size:11px;opacity:0.75;flex-shrink:0;">${statusText}</small>
+                                return `<button type="button" class="lesson-nav ${isCurrent ? "active" : ""} ${isDone ? "completed" : ""}" data-lesson="${i}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;">
+                                    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                                        <span style="flex-shrink:0;">${isDone ? "✓" : String(i + 1).padStart(2, "0")}</span>
+                                        <div style="font-size:13px;font-weight:600;line-height:1.35;color:inherit;word-break:break-word;">${x[0]}</div>
+                                    </div>
+                                    <small style="font-size:11px;opacity:0.78;flex-shrink:0;">${statusText}</small>
                                 </button>`;
                             })
                             .join("")}
