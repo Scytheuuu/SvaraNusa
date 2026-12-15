@@ -887,7 +887,9 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     btn.id = "floatingChatBtn";
     btn.type = "button";
     btn.className = "fchat-btn";
-    btn.innerHTML = `<i data-lucide="message-circle"></i><span>Chat Admin</span>`;
+    btn.title = "Chat Admin SvaraNusa";
+    btn.setAttribute("aria-label", "Chat Admin SvaraNusa");
+    btn.innerHTML = `<i data-lucide="message-circle"></i>`;
 
     const box = document.createElement("div");
     box.id = "floatingChatBox";
@@ -897,9 +899,9 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
             <div class="fchat-head-left">
                 <button type="button" class="fchat-icon-btn hidden" id="fchatBackBtn" title="Kembali"><i data-lucide="arrow-left"></i></button>
                 <span class="fchat-avatar lg hidden" id="fchatHeadAvatar"></span>
-                <div>
+                <div class="fchat-head-info">
                     <strong id="fchatTitle">Chat Admin SvaraNusa</strong>
-                    <small id="fchatSub">Tanyakan seputar budaya &amp; kontribusi</small>
+                    <small id="fchatSub"><span class="fchat-status-dot"></span>Tanyakan seputar budaya &amp; kontribusi</small>
                 </div>
             </div>
             <button type="button" class="fchat-icon-btn" id="fchatCloseBtn" title="Tutup"><i data-lucide="x"></i></button>
@@ -946,7 +948,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
 
         if (isAdmin && !activeThreadUid) {
             $("#fchatTitle").textContent = "Pesan Masuk Pengguna";
-            $("#fchatSub").textContent = "Pilih pengguna untuk membalas";
+            $("#fchatSub").innerHTML = `<span class="fchat-status-dot"></span>Pilih pengguna untuk membalas`;
             backBtn.classList.add("hidden");
             headAv.classList.add("hidden");
             formEl.classList.add("hidden");
@@ -954,22 +956,23 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
             const res = await fetch("api/chat.php?threads=1").then((r) => r.json()).catch(() => ({ rows: [] }));
             const rows = res.rows || [];
             bodyEl.innerHTML = rows.length
-                ? rows
+                ? `<div class="fchat-inbox-meta"><span>Percakapan Terbaru</span><span class="fchat-count">${rows.length} aktif</span></div>` +
+                  rows
                       .map(
                           (t) => `
                         <button type="button" class="fchat-thread-btn" data-chat-uid="${t.user_id}" data-chat-name="${esc(t.username)}">
-                            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                            <div class="fchat-thread-left">
                                 <span class="fchat-avatar lg">${avatarContent(t.user_id, t.username)}</span>
-                                <div style="min-width:0">
+                                <div class="fchat-thread-text">
                                     <strong>${esc(t.username)}</strong>
                                     <small>${esc(t.last_message)}</small>
                                 </div>
                             </div>
-                            <i data-lucide="chevron-right"></i>
+                            <span class="fchat-thread-arrow"><i data-lucide="chevron-right"></i></span>
                         </button>`,
                       )
                       .join("")
-                : `<p class="muted" style="text-align:center;margin:auto">Belum ada pesan masuk dari pengguna.</p>`;
+                : `<div class="fchat-empty"><i data-lucide="inbox"></i><strong>Belum ada pesan masuk</strong><small>Pesan dari pengguna akan muncul di sini.</small></div>`;
 
             $$("[data-chat-uid]", bodyEl).forEach((b) => {
                 b.onclick = () => {
@@ -985,13 +988,13 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         const targetUid = isAdmin ? activeThreadUid : uid;
         if (isAdmin) {
             $("#fchatTitle").textContent = activeThreadName || `User #${targetUid}`;
-            $("#fchatSub").textContent = "Anggota Komunitas";
+            $("#fchatSub").innerHTML = `<span class="fchat-status-dot"></span>Anggota Komunitas`;
             headAv.innerHTML = avatarContent(targetUid, activeThreadName);
             headAv.classList.remove("hidden");
             backBtn.classList.remove("hidden");
         } else {
             $("#fchatTitle").textContent = "Chat Admin SvaraNusa";
-            $("#fchatSub").textContent = "Tanyakan seputar budaya & kontribusi";
+            $("#fchatSub").innerHTML = `<span class="fchat-status-dot"></span>Tanyakan seputar budaya &amp; kontribusi`;
             headAv.classList.add("hidden");
             backBtn.classList.add("hidden");
         }
@@ -1019,7 +1022,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
                       return `<div class="fchat-row ${isMine ? "mine" : "theirs"}">${isMine ? delBtn + bubble + av : av + bubble + delBtn}</div>`;
                   })
                   .join("")
-            : `<p class="muted" style="text-align:center;margin:auto">Belum ada percakapan. Mulai kirim pesan di bawah.</p>`;
+            : `<div class="fchat-empty"><i data-lucide="message-square"></i><strong>Belum ada percakapan</strong><small>Mulai kirim pesan di bawah.</small></div>`;
 
         $$("[data-del-chat]", bodyEl).forEach((dBtn) => {
             dBtn.onclick = async () => {
@@ -1050,6 +1053,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     btn.onclick = () => {
         const opening = box.classList.contains("hidden");
         box.classList.toggle("hidden", !opening);
+        btn.classList.toggle("is-open", opening);
         if (opening) {
             loadChatView();
             pollTimer = setInterval(loadChatView, 5000);
@@ -1062,6 +1066,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     window.openFloatingChat = () => {
         if (box.classList.contains("hidden")) {
             box.classList.remove("hidden");
+            btn.classList.add("is-open");
             loadChatView();
             if (!pollTimer) pollTimer = setInterval(loadChatView, 5000);
         }
@@ -1069,6 +1074,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
 
     $("#fchatCloseBtn").onclick = () => {
         box.classList.add("hidden");
+        btn.classList.remove("is-open");
         if (pollTimer) {
             clearInterval(pollTimer);
             pollTimer = null;

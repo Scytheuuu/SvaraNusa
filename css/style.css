@@ -6498,3 +6498,348 @@ html::after {
         gap: 24px;
     }
 }
+/* ===== FLOATING CHAT ADMIN ESTETIK & TOMBOL LOGO SAJA ===== */
+.fchat-btn {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 226, 170, 0.38);
+    background: linear-gradient(135deg, #f0b85c 0%, #d48a29 100%);
+    color: #1c110c;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 950;
+    box-shadow: 0 10px 28px rgba(212, 138, 41, 0.36), 0 4px 12px rgba(0, 0, 0, 0.35);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.fchat-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2.1;
+}
+
+.fchat-btn:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 14px 34px rgba(212, 138, 41, 0.48), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.fchat-btn.is-open {
+    background: linear-gradient(135deg, #2b1a13 0%, #170d09 100%);
+    color: #f3c169;
+    border-color: rgba(240, 184, 92, 0.4);
+}
+
+.fchat-box {
+    position: fixed;
+    right: 24px;
+    bottom: 92px;
+    width: min(380px, calc(100vw - 32px));
+    border-radius: 20px;
+    overflow: hidden;
+    background: #faf6f0;
+    border: 1px solid rgba(240, 184, 92, 0.28);
+    box-shadow: 0 24px 54px rgba(10, 5, 3, 0.48);
+    z-index: 960;
+    display: flex;
+    flex-direction: column;
+    animation: fchatPopIn 0.2s ease-out;
+}
+
+@keyframes fchatPopIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.fchat-head {
+    background: linear-gradient(135deg, #271812 0%, #150c09 100%);
+    color: #fff;
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(240, 184, 92, 0.2);
+}
+
+.fchat-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.fchat-head-info strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #fff8ee;
+    line-height: 1.25;
+}
+
+.fchat-head-info small {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(245, 232, 214, 0.72);
+    margin-top: 2px;
+}
+
+.fchat-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #44b58b;
+    box-shadow: 0 0 0 3px rgba(68, 181, 139, 0.2);
+    flex-shrink: 0;
+}
+
+.fchat-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f6e7d4;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.fchat-icon-btn:hover {
+    background: rgba(240, 184, 92, 0.22);
+    border-color: rgba(240, 184, 92, 0.45);
+}
+
+.fchat-body {
+    padding: 14px;
+    min-height: 220px;
+    max-height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: radial-gradient(circle at top right, rgba(240, 184, 92, 0.08), transparent 55%), #faf6f0;
+}
+
+.fchat-inbox-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #7b6659;
+}
+
+.fchat-count {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(212, 138, 41, 0.14);
+    color: #b56a12;
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.fchat-thread-btn {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid #eadfce;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(35, 25, 20, 0.04);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.fchat-thread-btn:hover {
+    transform: translateX(2px);
+    border-color: #d48a29;
+    background: #fffcf7;
+    box-shadow: 0 6px 16px rgba(212, 138, 41, 0.12);
+}
+
+.fchat-thread-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1;
+}
+
+.fchat-thread-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.fchat-thread-text strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #231914;
+    margin-bottom: 2px;
+}
+
+.fchat-thread-text small {
+    display: block;
+    font-size: 12.5px;
+    color: #6c5a50;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fchat-thread-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f6efe6;
+    color: #8b6f5c;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.fchat-thread-btn:hover .fchat-thread-arrow {
+    background: #fdf3e1;
+    color: #c47415;
+}
+
+.fchat-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fdf3e1 0%, #f5dbb0 100%);
+    border: 1px solid rgba(212, 138, 41, 0.28);
+    color: #a86110;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.fchat-avatar.lg {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+}
+
+.fchat-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fchat-msg.mine {
+    background: linear-gradient(135deg, #d48a29 0%, #b86c14 100%);
+    color: #fff;
+    border-radius: 16px 16px 4px 16px;
+    box-shadow: 0 4px 12px rgba(184, 108, 20, 0.2);
+}
+
+.fchat-msg.theirs {
+    background: #fff;
+    color: #231914;
+    border: 1px solid #eadfce;
+    border-radius: 16px 16px 16px 4px;
+}
+
+.fchat-empty {
+    margin: auto;
+    text-align: center;
+    padding: 28px 16px;
+    color: #6c5a50;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+.fchat-empty svg {
+    width: 28px;
+    height: 28px;
+    color: #d48a29;
+    margin-bottom: 4px;
+}
+
+.fchat-empty strong {
+    font-size: 14px;
+    color: #231914;
+}
+
+.fchat-foot {
+    padding: 12px 14px;
+    background: #fff;
+    border-top: 1px solid #eadfce;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fchat-foot input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid #e2d5c5;
+    background: #faf6f0;
+    color: #231914;
+    font-size: 13.5px;
+    outline: none;
+}
+
+.fchat-foot input:focus {
+    border-color: #d48a29;
+    background: #fff;
+}
+
+.fchat-foot button {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(135deg, #f0b85c 0%, #d48a29 100%);
+    color: #1c110c;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .fchat-btn {
+        right: 16px;
+        bottom: 84px;
+        width: 52px;
+        height: 52px;
+    }
+
+    .fchat-box {
+        right: 12px;
+        bottom: 146px;
+        width: calc(100vw - 24px);
+    }
+}
