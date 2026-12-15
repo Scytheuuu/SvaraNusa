@@ -891,6 +891,8 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     btn.setAttribute("aria-label", "Chat Admin SvaraNusa");
     btn.innerHTML = `<i data-lucide="message-circle"></i>`;
 
+    const emojis = ["😊", "🙏", "👍", "❤️", "🔥", "✨", "🎉", "👋", "😅", "🙌", "🎭", "🎶", "🏛️", "📌", "💡", "✅"];
+
     const box = document.createElement("div");
     box.id = "floatingChatBox";
     box.className = "fchat-box hidden";
@@ -907,9 +909,19 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
             <button type="button" class="fchat-icon-btn" id="fchatCloseBtn" title="Tutup"><i data-lucide="x"></i></button>
         </div>
         <div class="fchat-body" id="fchatBody"></div>
+        <div class="fchat-emoji-pop hidden" id="fchatEmojiPop">
+            ${emojis.map((em) => `<button type="button" class="fchat-emoji-btn" data-emoji="${em}">${em}</button>`).join("")}
+        </div>
+        <div class="fchat-file-preview hidden" id="fchatFilePreview">
+            <span class="fchat-file-name" id="fchatFileName"></span>
+            <button type="button" class="fchat-file-remove" id="fchatFileRemove" title="Hapus lampiran"><i data-lucide="x"></i></button>
+        </div>
         <form class="fchat-foot" id="fchatForm">
-            <input id="fchatInput" placeholder="Tulis pesan..." autocomplete="off" required>
-            <button type="submit" aria-label="Kirim"><i data-lucide="send"></i></button>
+            <input type="file" id="fchatFileInput" accept="image/*,.pdf,.doc,.docx,.txt" hidden>
+            <button type="button" class="fchat-tool-btn" id="fchatAttachBtn" title="Lampirkan file atau gambar" aria-label="Lampirkan file"><i data-lucide="paperclip"></i></button>
+            <button type="button" class="fchat-tool-btn" id="fchatEmojiBtn" title="Pilih emote" aria-label="Pilih emote"><i data-lucide="smile"></i></button>
+            <input id="fchatInput" placeholder="Tulis pesan..." autocomplete="off">
+            <button type="submit" class="fchat-send-btn" aria-label="Kirim"><i data-lucide="send"></i></button>
         </form>
     `;
 
@@ -934,9 +946,84 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
         role: (localStorage.getItem("nl_role") || sessionStorage.getItem("nl_role") || "user").toLowerCase(),
     });
 
+    const formatPreview = (raw) => {
+        const str = String(raw || "");
+        const m = str.match(/^\[FILE\|([^|\]]+)\|([^\]]+)\](?:\n([\s\S]*))?$/);
+        if (!m) return esc(str);
+        return m[3]?.trim() ? `📎 ${esc(m[2])} — ${esc(m[3].trim())}` : `📎 ${esc(m[2])}`;
+    };
+
+    const renderMessageContent = (raw) => {
+        const str = String(raw || "");
+        const m = str.match(/^\[FILE\|([^|\]]+)\|([^\]]+)\](?:\n([\s\S]*))?$/);
+        if (!m) return `<div>${esc(str)}</div>`;
+        const fileUrl = esc(m[1]);
+        const fileName = esc(m[2]);
+        const caption = (m[3] || "").trim();
+        const isImg = /\.(jpg|jpeg|png|webp|gif)$/i.test(m[1]);
+        const attHtml = isImg
+            ? `<a href="${fileUrl}" target="_blank" rel="noopener" class="fchat-att-link"><img src="${fileUrl}" alt="${fileName}" class="fchat-att-img"></a>`
+            : `<a href="${fileUrl}" target="_blank" rel="noopener" class="fchat-att-file"><i data-lucide="file-text"></i><span>${fileName}</span></a>`;
+        return `${attHtml}${caption ? `<div style="margin-top:6px;">${esc(caption)}</div>` : ""}`;
+    };
+
     let activeThreadUid = null;
     let activeThreadName = "";
     let pollTimer = null;
+    let pendingFile = null;
+
+    const fileInput = $("#fchatFileInput");
+    const filePreview = $("#fchatFilePreview");
+    const fileNameEl = $("#fchatFileName");
+    const emojiPop = $("#fchatEmojiPop");
+
+    function updateFilePreview() {
+        if (pendingFile) {
+            fileNameEl.textContent = `📎 ${pendingFile.name}`;
+            filePreview.classList.remove("hidden");
+        } else {
+            fileNameEl.textContent = "";
+            filePreview.classList.add("hidden");
+        }
+    }
+
+    $("#fchatAttachBtn").onclick = () => fileInput.click();
+    fileInput.onchange = () => {
+        const f = fileInput.files?.[0];
+        if (!f) return;
+        if (f.size > 5 * 1024 * 1024) {
+            toast("Ukuran file maksimal 5 MB.");
+            fileInput.value = "";
+            return;
+        }
+        pendingFile = f;
+        updateFilePreview();
+    };
+    $("#fchatFileRemove").onclick = () => {
+        pendingFile = null;
+        fileInput.value = "";
+        updateFilePreview();
+    };
+
+    $("#fchatEmojiBtn").onclick = (e) => {
+        e.stopPropagation();
+        emojiPop.classList.toggle("hidden");
+    };
+    $$("[data-emoji]", emojiPop).forEach((eb) => {
+        eb.onclick = () => {
+            const input = $("#fchatInput");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.value = input.value.slice(0, start) + eb.dataset.emoji + input.value.slice(end);
+            input.focus();
+            emojiPop.classList.add("hidden");
+        };
+    });
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest("#fchatEmojiPop") && !e.target.closest("#fchatEmojiBtn")) {
+            emojiPop.classList.add("hidden");
+        }
+    });
 
     async function loadChatView() {
         const { uid, role } = getAuth();
@@ -952,6 +1039,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
             backBtn.classList.add("hidden");
             headAv.classList.add("hidden");
             formEl.classList.add("hidden");
+            emojiPop.classList.add("hidden");
 
             const res = await fetch("api/chat.php?threads=1").then((r) => r.json()).catch(() => ({ rows: [] }));
             const rows = res.rows || [];
@@ -965,7 +1053,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
                                 <span class="fchat-avatar lg">${avatarContent(t.user_id, t.username)}</span>
                                 <div class="fchat-thread-text">
                                     <strong>${esc(t.username)}</strong>
-                                    <small>${esc(t.last_message)}</small>
+                                    <small>${formatPreview(t.last_message)}</small>
                                 </div>
                             </div>
                             <span class="fchat-thread-arrow"><i data-lucide="chevron-right"></i></span>
@@ -1016,13 +1104,13 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
                           : "";
                       const bubble = `
                         <div class="fchat-msg ${isMine ? "mine" : "theirs"}">
-                            ${esc(m.message)}
+                            ${renderMessageContent(m.message)}
                             <small>${roleLabel(m.sender_role)} · ${jam}</small>
                         </div>`;
                       return `<div class="fchat-row ${isMine ? "mine" : "theirs"}">${isMine ? delBtn + bubble + av : av + bubble + delBtn}</div>`;
                   })
                   .join("")
-            : `<div class="fchat-empty"><i data-lucide="message-square"></i><strong>Belum ada percakapan</strong><small>Mulai kirim pesan di bawah.</small></div>`;
+            : `<div class="fchat-empty"><i data-lucide="message-square"></i><strong>Belum ada percakapan</strong><small>Mulai kirim pesan, gambar, atau file di bawah.</small></div>`;
 
         $$("[data-del-chat]", bodyEl).forEach((dBtn) => {
             dBtn.onclick = async () => {
@@ -1075,6 +1163,7 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     $("#fchatCloseBtn").onclick = () => {
         box.classList.add("hidden");
         btn.classList.remove("is-open");
+        emojiPop.classList.add("hidden");
         if (pollTimer) {
             clearInterval(pollTimer);
             pollTimer = null;
@@ -1084,21 +1173,41 @@ window.confirmAction = (message, title = "Konfirmasi Hapus") =>
     $("#fchatBackBtn").onclick = () => {
         activeThreadUid = null;
         activeThreadName = "";
+        pendingFile = null;
+        fileInput.value = "";
+        updateFilePreview();
         loadChatView();
     };
 
     $("#fchatForm").onsubmit = async (e) => {
         e.preventDefault();
         const input = $("#fchatInput");
-        const message = input.value.trim();
-        if (!message) return;
+        let message = input.value.trim();
+        if (!message && !pendingFile) return;
 
         const { uid, name, role } = getAuth();
         const isAdmin = role === "admin" || role === "pemilik";
         const targetUid = isAdmin ? activeThreadUid : uid;
         if (!targetUid) return;
 
+        if (pendingFile) {
+            const fd = new FormData();
+            fd.append("file", pendingFile);
+            const up = await fetch("api/chat_upload.php", { method: "POST", body: fd })
+                .then((r) => r.json())
+                .catch(() => ({ ok: false, message: "Gagal mengunggah file." }));
+            if (!up.ok) {
+                toast(up.message || "Gagal mengunggah file.");
+                return;
+            }
+            message = `[FILE|${up.url}|${up.name}]${message ? "\n" + message : ""}`;
+            pendingFile = null;
+            fileInput.value = "";
+            updateFilePreview();
+        }
+
         input.value = "";
+        emojiPop.classList.add("hidden");
         await fetch("api/chat.php", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
